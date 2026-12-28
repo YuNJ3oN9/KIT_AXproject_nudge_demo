@@ -65,7 +65,7 @@ function bannerHtml(b) {
 const ic = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
 const PLUS = `<i class="more" aria-hidden="true">${ic('M12 7v10M7 12h10')}</i>`, CLOSE = `<i class="more" aria-hidden="true">${ic('M8.500 8.500l7 7M15.500 8.500l-7 7')}</i>`;
 // 원킷 첫 화면의 바로가기, 빠른 메뉴, 카드. 모양만 재현하고 눌러도 움직이지 않는다.
-const MENU = [['강의시간표', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'], ['공결신청', 'M5 4h14v16H5zM9 9h6M9 13h4'], ['성적조회', 'M5 20V12M12 20V5M19 20v-9'], ['전자출결', 'M5 12l5 5 9-10'], ['클리커', 'M12 20V6q-4-2.500-9-1.500V18q5-1 9 2zM12 6q4-2.500 9-1.500V11M18 13a4 4 0 1 0 .1 0M18 15v2.200l1.500 1'], ['학생역량관리 시스템', 'M19.500 9A9 9 0 1 1 14 4.200M15.500 11A5 5 0 1 1 12.500 8.200M11 13l6-6M17 7V4l3-2v3h3l-3 3h-3'], ['기초학력 증진', 'M12 21V10q-4-2-8-1.500V19q4-.5 8 2zM12 10q4-2 8-1.500V19q-4-.5-8 2M5 3h12l2.500 1.500L17 6H5z', 1], ['학교 AI', 'M20 11v9H4V4h10M7.500 16l3-8 3 8M8.500 13.500h4M16.500 9.500V16M19 2v5M16.500 4.500h5', 1], ['규정집', 'M13 4H4v13h12v-5M4 17v3h12v-3M7 8h5M7 12h3M12 13l1-3 7-7 2 2-7 7z']];
+const MENU = [['강의시간표', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'], ['공결신청', 'M5 4h14v16H5zM9 9h6M9 13h4'], ['성적조회', 'M5 20V12M12 20V5M19 20v-9'], ['전자출결', 'M5 12l5 5 9-10'], ['클리커', 'M12 20V6q-4-2.500-9-1.500V18q5-1 9 2zM12 6q4-2.500 9-1.500V11M18 13a4 4 0 1 0 .1 0M18 15v2.200l1.500 1'], ['학생역량관리 시스템', 'M19.500 9A9 9 0 1 1 14 4.200M15.500 11A5 5 0 1 1 12.500 8.200M11 13l6-6M17 7V4l3-2v3h3l-3 3h-3'], ['기초학력 증진', 'M12 21V10q-4-2-8-1.500V19q4-.5 8 2zM12 10q4-2 8-1.500V19q-4-.5-8 2M5 3h12l2.500 1.500L17 6H5z', 1], ['금오 AI', 'M20 11v9H4V4h10M7.500 16l3-8 3 8M8.500 13.500h4M16.500 9.500V16M19 2v5M16.500 4.500h5', 1], ['규정집', 'M13 4H4v13h12v-5M4 17v3h12v-3M7 8h5M7 12h3M12 13l1-3 7-7 2 2-7 7z']];
 const QUICK = [['개설강좌안내', '<rect x="3" y="4" width="18" height="12" rx="1.500" class="md"/><path d="M3 4h18v3H3zM10 13l.6-2.200L15 6.500l1.600 1.600-4.400 4.300zM8 16h2l-2.500 4H5.500zM11.200 16h1.600v4h-1.600zM14 16h2l2.500 4h-2z"/>'], ['생활관안내', '<path class="md" d="M4 20V9l5-5 5 5v11z"/><path d="M13 11h8v9h-8z"/><path class="lt" d="M7 10h4v1.500H7zM7 13.500h4V15H7z"/>'], ['전산장애<br>처리요청', '<rect class="md" x="5" y="5" width="16" height="13" rx="1.500"/><path d="M3 11a9 9 0 0 1 9 9h-2.200A6.800 6.800 0 0 0 3 13.200zM3 15a5 5 0 0 1 5 5H5.800A2.800 2.800 0 0 0 3 17.200z"/><circle cx="4" cy="19" r="1.300"/>'], ['전화번호안내', '<path class="md" d="M5 7l3-2 3 4-1.800 2q1.300 3 4.300 4.600l2-1.600 4 3-2 3q-3 1-7.500-2.500T4 10q0-2 1-3z"/><path d="M17 3h1.600v2.400H21V7h-2.400v2.400H17V7h-2.400V5.400H17z"/>'], ['인터넷<br>증명발급', '<path class="md" d="M3 9h18v8H3z"/><path d="M7 3h10v6H7zM7 14h10v7H7z"/>'], ['통학버스안내', '<rect class="md" x="4" y="3" width="16" height="17" rx="2"/><path d="M6 6h5.300v6H6zM12.700 6H18v6h-5.300zM6 20h3v2H6zM15 20h3v2h-3z"/><circle cx="7.500" cy="16" r="1.200"/><circle cx="16.500" cy="16" r="1.200"/>']];
 const PIE = 'M11 5a8 8 0 1 0 8 8h-8zM14.500 3v6.500H21A6.500 6.500 0 0 0 14.500 3z', PINK = '#e96a9d';
 const NOTE = 'M19 9V6q0-2-2-2H7Q5 4 5 6v12q0 2 2 2h5M8.500 8.500h7M8.500 12h4M13.500 20l.6-2.800 5-5 2.200 2.200-5 5z';
@@ -79,8 +79,15 @@ function timetable(on) {
   return `<div class="tb time"><table><thead><tr><th scope="col">교시</th>${[...'월화수목금'].map((w) => `<th scope="col">${w}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<tr><th scope="row">${n}</th>${[...'월화수목금'].map((w) => cell(w, n)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
+const num = (n) => Number(n).toLocaleString('ko-KR');
+// 누적 점수(앱과 같은 값)를 유형별로 나눈 시연용 예시. 두 카드의 표와 합계가 늘 맞도록 나머지를 비교과로 둔다.
+function points(cert) {
+  const total = cert?.total || 0, part = (r) => Math.round(total * r / 10) * 10, course = part(.3), self = part(.08);
+  return { total, course, self, extra: total - course - self, next: (cert?.levels || []).find((x) => x.threshold > total) };
+}
+
 function portal() {
-  const s = S.student, m = major(s.major_id), d = day(today), dots = (x) => x.replace(/-/g, '.'), before = entering(s), brand = !!$('#brand');
+  const s = S.student, m = major(s.major_id), d = day(today), dots = (x) => x.replace(/-/g, '.'), before = entering(s), brand = !!$('#brand'), p = points(S.cert);
   const ym = today.slice(0, 7), term = `${d.getFullYear()}년도 ${d.getMonth() > 1 && d.getMonth() < 8 ? 1 : 2}학기`;
   const news = ['예시 공지: 연말 이벤트 안내', '예시 공지: 비교과 프로그램 참여자 모집', '예시 공지: 도서관 행사 안내', '예시 공지: 취업 행사 참여 안내', '예시 공지: 새해맞이 이벤트 안내'];
   const month = S.calendar.filter((c) => c.start.slice(0, 7) <= ym && c.end.slice(0, 7) >= ym), sched = month.length ? month : S.calendar.filter((c) => c.end >= today).slice(0, 8);
@@ -96,13 +103,13 @@ function portal() {
     <div class="p-main">
       <section class="me"><div class="me-card"><span class="my" aria-hidden="true">MY PAGE ${ic('M10 7l5 5-5 5')}</span>${brand ? '<span class="mark" aria-hidden="true">kit</span>' : ''}<div class="me-top">${brand ? '<span class="face" aria-hidden="true">kit</span>' : '<svg class="face" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="24" r="10" fill="#9fb4d3"/><path d="M11 53q3-17 19-17t19 17q-8 7-19 7t-19-7z" fill="#9fb4d3"/></svg>'}
         <p>${esc(m.name)} ${esc(grade(s))}<b>${esc(s.name)}<em>님</em></b><span>가상 학생 · 시연용 자료</span></p></div>
-        <dl><div><dt>누적 평점</dt><dd>${s.gpa == null ? '입학 전' : `<u>${esc(s.gpa)}</u>/4.5`}</dd></div><div><dt>비교과 졸업자격인증</dt><dd><u>${esc(s.mileage)}</u></dd></div><div><dt>통합신청현황<small>(신청/진행)</small></dt><dd><u>0</u>/0</dd></div><div><dt>도서대출현황<small>(대출/연체)</small></dt><dd><u>0</u>/0</dd></div></dl></div>
+        <dl><div><dt>누적 평점</dt><dd>${s.gpa == null ? '입학 전' : `<u>${esc(s.gpa)}</u>/4.5`}</dd></div><div><dt>비교과 졸업자격인증</dt><dd><u>${num(p.extra + p.self)}</u></dd></div><div><dt>통합신청현황<small>(신청/진행)</small></dt><dd><u>0</u>/0</dd></div><div><dt>도서대출현황<small>(대출/연체)</small></dt><dd><u>0</u>/0</dd></div></dl></div>
         <div class="me-menu" tabindex="0" role="group" aria-label="바로가기">${MENU.map(([k, p, on]) => `<span${on ? ' class="on"' : ''}>${ic(p)}<em>${k}</em></span>`).join('')}</div></section>
       <section class="card news"><h2 class="drop" style="--c:#c57ad8"><i>${ic('M4 10v4h3l5 4V6L7 10zM15.500 9q2 3 0 6M18 7q3.500 5 0 10')}</i>공지사항</h2><div><p class="cats"><span>포털공지</span><span>학사</span><b>행사</b><span>일반</span></p><ul>${news.map((t, i) => `<li><i class="n" aria-label="새 글">N</i><span>${t}</span><time>${dots(plus(today, -(i >> 1) - 1))}</time></li>`).join('')}</ul></div>${PLUS}</section>
       <section class="card sched"><h2 class="drop" style="--c:#43b0c5"><i>${ic('M4 5h16v15H4zM4 9.500h16M8 13h.1M12 13h.1M16 13h.1M8 16.500h.1M12 16.500h.1M16 16.500h.1')}</i>일정</h2><p class="big">${String(d.getMonth() + 1).padStart(2, '0')}<small>${ic('M14 7l-5 5 5 5')}${d.getFullYear()}${ic('M10 7l5 5-5 5')}</small></p><ul tabindex="0" aria-label="이달의 일정">${sched.map((c) => `<li><time>${dots(c.start)}~${dots(c.end)}</time><span>${esc(c.label)}</span></li>`).join('') || '<li>예정된 일정이 없습니다.</li>'}</ul>${PLUS}</section>
       <div class="stats">
-      ${box('#7b9eee', NOTE, '비교과 졸업자격인증', pill('비교과 마일리지', `${esc(s.mileage)}점`) + grid(['프로그램명', '누적 마일리지'], (s.programs || []).map((p) => [p.title, p.mileage])))}
-      ${box('#7b9eee', NOTE, '인재인증 마일리지', S.cert ? pill('누적 마일리지', `${Number(S.cert.total).toLocaleString()}점`) + grid(['인증 단계', '기준 마일리지'], (S.cert.levels || []).map((x) => [`${x.no}단계`, Number(x.threshold).toLocaleString()])) : grid(['유형구분', '누적 마일리지']))}
+      ${box('#7b9eee', NOTE, '비교과 졸업자격인증', pill('비교과 마일리지', num(p.extra + p.self) + '점') + grid(['유형구분', '누적 마일리지'], [['비교과', num(p.extra)], ['자기주도 활동', num(p.self)]]) + '<p class="why">비교과와 자기주도 활동만 더한 점수입니다. (시연용 예시)</p>')}
+      ${box('#7b9eee', NOTE, '인재인증 마일리지', pill('누적 마일리지', num(p.total) + '점') + grid(['유형구분', '누적 마일리지'], [['교과', num(p.course)], ['비교과', num(p.extra)], ['자기주도 활동', num(p.self)]]) + `<p class="why">비교과 졸업자격인증 점수에 교과를 더한 점수입니다. (시연용 예시)${p.next ? `<br>${p.next.no}단계(${num(p.next.threshold)}점)까지 ${num(p.next.threshold - p.total)}점 남았습니다.` : ''}</p>`)}
       ${box(PINK, PIE, '공결신청현황', right + grid(['교과목명', '담당교수', '수업일', '교시', '공결구분', '상태']))}
       ${box('#4bbcd8', 'M12 4a8 8 0 1 1-.1 0M12 8v4.500l3 1.500', '시간표', `<p class="mid">${term}</p>` + timetable(!before))}
       ${box('#6cc29a', 'M6 8h12v12H6zM6 8V6q0-2 2-2h10M9.500 17l2.500-6 2.500 6M10.300 15h3.400', '성적조회', sel(term) + grid(['교과목명', '이수구분', '학점', '평가']))}
@@ -114,9 +121,9 @@ function portal() {
       ${box('#7d6dd3', 'M6 5l12 13M18 5l-4 4.500M10.500 13L6 18M16 4q4 1 3.500 4.500L15 11', '식단안내', `<p class="menu-day">${ic('M14 7l-5 5 5 5')}<b>${dots(today).replace(/\./g, '. ')} (${DAYS[d.getDay()]})</b>${ic('M10 7l5 5-5 5')}</p>${sel('예시 식당')}<div class="meal"><b>분식</b><p>예시 메뉴 1<br>예시 메뉴 2</p></div><svg class="dish" viewBox="0 0 80 56" aria-hidden="true"><path d="M8 48h64M14 44q2-24 26-24t26 24zM40 20v-4M37 14a3 3 0 1 1 6 0M24 38q2-9 9-11M62 12q-4-6-8-2 0 4 8 8 8-4 8-8-4-4-8 2z"/></svg>`)}
       ${box(PINK, PIE, '장학수혜현황', grid(['연도/학기', '장학명', '금액', '지급일자']), false)}</div>
     </div>
-    <div class="quick" aria-hidden="true"><b>QUICK<br>MENU</b><i>${ic('M7 14l5-5 5 5')}</i>${QUICK.map(([t, p]) => `<span><svg viewBox="0 0 24 24">${p}</svg>${t}</span>`).join('')}<i>${ic('M7 10l5 5 5-5')}</i></div></div>
-  ${$('#brandFoot') ? `<footer class="p-foot">${$('#brandFoot').innerHTML}</footer>` : ''}
-  <button class="top" type="button" data-do="top" aria-label="맨 위로">↑<span>TOP</span></button>`;
+    <div class="q-col"><div class="quick" aria-hidden="true"><b>QUICK<br>MENU</b><i>${ic('M7 14l5-5 5 5')}</i>${QUICK.map(([t, p]) => `<span><svg viewBox="0 0 24 24">${p}</svg>${t}</span>`).join('')}<i>${ic('M7 10l5 5 5-5')}</i></div>
+      <div class="q-top"><button class="top" type="button" data-do="top" aria-label="맨 위로">↑<span>TOP</span></button></div></div></div>
+  ${$('#brandFoot') ? `<footer class="p-foot">${$('#brandFoot').innerHTML}</footer>` : ''}`;
 }
 
 /* ---------- 대시보드 공통 ---------- */
@@ -189,7 +196,7 @@ function record() {
       <input id="gpa" type="range" min="0" max="4.5" step="0.1" value="${esc(d.gpa ?? 0)}"${d.gpa == null ? ' aria-valuetext="입학 전"' : ''}>${S.student.gpa == null ? `
       <p class="fine">아직 성적이 없어 전공이론은 '진단 전'으로 둡니다. 막대를 움직이면 예상 평점으로 살펴볼 수 있습니다. <button class="undo" type="button" data-do="nogpa" ${d.gpa == null ? 'hidden' : ''}>입학 전으로 되돌리기</button></p>` : ''}
       <h3 class="gap">비교과 활동 기록</h3>
-      <p class="sum"><b>${esc(total)}</b> 마일리지, 프로그램 ${(d.programs || []).length}건</p>
+      <p class="sum">${entering(d) ? '' : '이번 학기 '}<b>${esc(total)}</b> 마일리지, 프로그램 ${(d.programs || []).length}건</p>
       <ul class="prog">${(d.programs || []).map((p) => `<li><span>${esc(p.title)}</span><i style="width:${Math.max(4, Math.min(100, (p.mileage / Math.max(1, ...d.programs.map((x) => x.mileage))) * 100))}%"></i><b>${esc(p.mileage)}</b></li>`).join('') || '<li>기록이 없습니다.</li>'}</ul>
       <p class="fine">가상 학생의 기록이며 실제 BISKIT과 연결되어 있지 않습니다.</p></section>
     <section><fieldset><legend>해 본 경험을 모두 골라 주세요</legend><div class="exps">${EXPS.map(([k, t, s]) => `<label for="x-${k}"><input type="checkbox" id="x-${k}" value="${k}" ${d.experiences.includes(k) ? 'checked' : ''}><span>${t}<small>${s}</small></span></label>`).join('')}</div></fieldset></section>
