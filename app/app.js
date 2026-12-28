@@ -5,10 +5,9 @@ const KINDS = { program: '교내', contest: '공모전', job: '채용·일경험
 const wd = (d) => WD[day(d).getDay()];
 const dd = (d) => { const n = gap(TODAY, d); return n > 0 ? `D-${n}` : n === 0 ? '오늘 마감' : '마감'; };
 const span = (a, b) => (a === b ? `${md(a)}(${wd(a)})` : `${md(a)}(${wd(a)}) ~ ${md(b)}(${wd(b)})`);
-// 개인정보 보호 모드에서는 저장이 막힐 수 있어, 그때는 이번 화면에서만 기억한다.
 const store = { m: {}, get(k) { try { return JSON.parse(localStorage.getItem('biskit-' + k)) ?? this.m[k]; } catch { return this.m[k]; } }, set(k, v) { this.m[k] = v; try { localStorage.setItem('biskit-' + k, JSON.stringify(v)); } catch { /* 저장 못 해도 동작은 계속 */ } } };
 
-const st = { students: [], me: null, recs: [], push: null, mile: null, plans: {}, filter: 'all', draw: 0 };
+const st = { students: [], me: null, recs: [], push: null, mile: null, plans: {}, chat: [], talk: [], room: 'ai', bot: '기본 챗봇', filter: 'all', draw: 0 };
 
 const svg = (body, attr = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${attr}>${body}</svg>`;
 const line = (body) => svg(body, 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"');
@@ -18,6 +17,9 @@ const I = {
   gear: line('<circle cx="12" cy="12" r="3"/><path d="M10 2.8h4l.6 2.6 2 1.1 2.5-.8 2 3.4-1.9 1.8v2.2l1.9 1.8-2 3.4-2.5-.8-2 1.1-.6 2.6h-4l-.6-2.6-2-1.1-2.5.8-2-3.4 1.9-1.8v-2.2L2.9 9.100l2-3.4 2.500.8 2-1.100z"/>'),
   find: line('<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>'),
   face: svg('<circle cx="12" cy="12" r="12" fill="#9cc6ec"/><circle cx="12" cy="8.700" r="3.100" fill="#fff"/><ellipse cx="12" cy="16" rx="6" ry="3" fill="#fff"/>', 'class="face"'),
+  send: line('<path d="M12 20V5M5.500 11L12 4.500 18.500 11" stroke-width="2.200"/>'),
+  tv: svg('<circle cx="12" cy="12" r="12" fill="#6fd8e8"/><rect x="7" y="8" width="10" height="8" rx="2.500" fill="none" stroke="#fff" stroke-width="1.200"/><path d="M10.500 6.500L12 8l1.500-1.500" fill="none" stroke="#fff" stroke-width="1.200"/><g fill="#fff"><circle cx="9.800" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="14.200" cy="12" r=".7"/></g>'),
+  ai: svg('<circle cx="12" cy="12" r="12" fill="#e4f0ff"/><path d="M12 5.500l1.700 4.800 4.800 1.700-4.800 1.700L12 18.500l-1.700-4.800L5.500 12l4.800-1.700z" fill="#0f7bec"/>'),
   biskit: (g, b, r = 2.6) => svg(`<path d="M3.500 12L9 6M3.500 12L9 18M9 6l6 6M9 18l6-6M9 12l6-6M9 12l6 6M15 6l5.500 6M15 18l5.500-6" stroke="${b}" stroke-width="1.100" fill="none"/>` +
     [[3.5, 12, g], [9, 6, g], [9, 18, g], [15, 12, g], [9, 12, b], [15, 6, b], [15, 18, b], [20.5, 12, b]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join(''))
 };
@@ -33,16 +35,15 @@ const head = (title, o = {}) => `<header class="top">${o.back ? `<button class="
 const inert = (icon, name) => `<button class="side r" data-no aria-label="${name}">${icon}</button>`;
 const bell = `<button class="side r" data-go="lock" aria-label="푸시 알림 다시 보기">${I.bell}</button>`;
 const dateBox = (d, on) => !d ? '<div class="date any"><b>언제나</b></div>' : `<div class="date${on ? ' on' : ''}"><small>${d.slice(2, 4)}.${d.slice(5, 7)}</small><b>${+d.slice(8)}</b></div>`;
-// 추천 목록에 없어도 자료에 있는 활동이면 열 수 있다(포털에서 고른 활동, 마일리지 입력 안내).
 const rec = (id) => st.recs.find((r) => r.activity.id === id) || (st.push?.activity?.id === id ? st.push : null)
   || [st.extra, ...DATA.activities].filter((a) => a?.id === id && (aim(a).date || a.status === 'past_example')).map((activity) => ({ activity, reasons: like(activity).map((x) => `관심 분야인 ${josa(DATA.labels['skill:' + x], '과', '와')} 이어집니다.`), path: [] }))[0];
 const like = (a) => a.skills.filter((x) => (st.me.interests || []).includes(x));
 const past = (a) => a.status === 'past_example';
 const left = (a) => (a.deadline ? dd(a.deadline) : past(a) ? '작년 사례' : a.status === 'always' ? '언제나 가능' : `${a.category === 'major' ? '신청' : '대회'}${aim(a).estimated ? '(예상)' : ''} ${dd(aim(a).date)}`);
 const when = (a) => (a.status === 'always' ? null : aim(a).date);
+const ahead = (s) => DATA.activities.filter((a) => a.category === 'contest' && a.target !== 'freshman' && !a.deadline && aim(a).date && a.major_ids.includes(s.major_id)).sort((a, b) => like(b).length - like(a).length || (aim(a).date < aim(b).date ? -1 : 1));
 const unit = () => DATA.majors.find((m) => m.id === st.me.major_id);
 const major = () => unit()?.name ?? '';
-// 입학 전인 학생은 학년 대신 학번과 입학 예정으로 적는다.
 const grade = (s) => (s.enroll_date > TODAY ? `${s.admission_year}학번 입학 예정` : `${s.year}학년`);
 const planKey = () => 'plan-' + st.me.id;
 const doneKey = (id) => `done-${st.me.id}-${id}`;
@@ -77,8 +78,16 @@ const V = {
       }).join('')}</tr>`).join('')}</tbody></table>`;
   },
   chat() {
-    const tv = svg('<circle cx="12" cy="12" r="12" fill="#6fd8e8"/><rect x="7" y="8" width="10" height="8" rx="2.500" fill="none" stroke="#fff" stroke-width="1.200"/><path d="M10.500 6.500L12 8l1.500-1.500" fill="none" stroke="#fff" stroke-width="1.200"/><g fill="#fff"><circle cx="9.800" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="14.200" cy="12" r=".7"/></g>');
-    return head('2026년 겨울학기', { right: inert(I.find, '검색') }) + `<div class="room">${tv}예시 과목</div><div class="line">${I.face}<span>단체수강생방</span><small>${TODAY}</small></div><p class="info">시연용 화면이라 채팅 내용은 없습니다.</p>`;
+    const ai = st.room === 'ai', c = COURSES[st.room];
+    const tile = (k, icon, name) => `<button class="room" data-room="${k}" aria-pressed="${String(st.room) === String(k)}">${icon}<span>${name}</span></button>`;
+    return head('2026년 겨울학기', { right: inert(I.find, '검색') }) + `<div class="rooms">${tile('ai', I.ai, '학교 AI')}${courses().map((n, i) => tile(i, I.tv, n)).join('')}</div>`
+      + (ai ? `<div class="bots">${inert(I.menu, '학교 AI 메뉴').replace('side r', 'side')}<button data-bots>${esc(st.bot)} ${line('<path d="M6 9l6 6 6-6"/>')}</button><button class="side" data-newtalk aria-label="새 채팅">${line('<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.500 3.500l2 2L12 14l-3 1 1-3z"/>')}</button></div>
+      <div id="talk" role="log">${talks()}</div>
+      <form id="talker"><input name="q" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="메시지를 입력하세요." aria-label="학교 AI에게 보낼 메시지"><button type="submit" aria-label="보내기">${I.send}</button></form>`
+        : `<button class="line" data-go="room-${st.room}">${I.face}<span>단체수강생방</span><small>${TODAY}</small></button><p class="info">${esc(c)}은 시연용으로 만든 가상 과목이고, 채팅 내용은 없습니다.</p>`);
+  },
+  room(k) {
+    return `<header class="top in"><button class="side l" data-back aria-label="뒤로">${I.back}</button>${I.face}<div><b>단체수강생방</b><small>${esc(COURSES[k] || COURSES[0])}</small></div></header><p class="hush">시연용 화면이라 메시지가 없습니다.</p>`;
   },
   my() {
     const ic = (c, b) => svg(b, `fill="${c}"`);
@@ -96,6 +105,7 @@ const V = {
     const list = st.recs.filter((x) => (st.filter === 'all' ? x.activity.id !== r?.activity.id : x.activity.category === st.filter));
     const entry = !u && DATA.activities.map((a) => ({ activity: a })).find((x) => x.activity.field === '마일리지' && x.activity.deadline >= TODAY);
     let html = head('비스킷', { right: bell });
+    html += `<section class="askbox"><button data-go="ask">${I.biskit('#fff', '#cfe6ff')}<span><b>진로 AI 비서</b>공모전, 마감, 전공을 물어보세요</span>${I.next}</button></section>`;
     if (saved) {
       const done = (store.get(doneKey(mine)) || []).length, all = st.plans[mine]?.stages.reduce((n, g) => n + g.tasks.length, 0);
       html += `<section class="sec" style="padding-top:22px"><header><h2>준비 중인 활동</h2></header><button class="card row" style="padding:16px 20px" data-go="plan-${esc(mine)}">${dateBox(when(saved.activity), true)}<div><strong>${esc(saved.activity.title)}</strong><small>${all ? `할 일 ${all}개 가운데 ${done}개 완료` : '계획 이어서 보기'}</small></div>${svg('<path d="M9 5l7 7-7 7" fill="none" stroke="#999" stroke-width="2"/>', 'width="18"')}</button></section>`;
@@ -119,8 +129,8 @@ const V = {
       <div class="ticks">${m.levels.map((l) => `<span style="left:${pos(l.threshold)}%">${l.no}단계<br>${l.threshold.toLocaleString()}</span>`).join('')}</div>
       ${entry ? `<button class="tip" data-go="act-${esc(entry.activity.id)}"><span>2학기 자기주도활동 실적을 ${md(entry.activity.deadline)}까지 입력하면 마일리지로 인정됩니다.</span>${I.next}</button>` : ''}
       <p class="fine">${s.enroll_date > TODAY ? '입학한 뒤 활동하면 쌓입니다. 단계 기준은 실제 기준입니다.' : '점수는 시연용 가상 값이고, 단계 기준은 실제 기준입니다.'}</p></div></section>`;
-    const ahead = DATA.activities.filter((a) => a.category === 'contest' && a.target !== 'freshman' && !a.deadline && aim(a).date && a.major_ids.includes(s.major_id)).sort((a, b) => like(b).length - like(a).length || (aim(a).date < aim(b).date ? -1 : 1)).slice(0, 2);
-    if (ahead.length) html += `<section class="sec"><small>신청 공지 전이라도 준비는 시작할 수 있어요</small><header><h2>미리 준비할 대회</h2></header><div class="card" style="padding:11px 20px">${ahead.map((a) => `<button class="row" data-go="plan-${esc(a.id)}">${dateBox(aim(a).date)}<div><strong>${esc(a.title)}</strong><small>${left(a)} · 시험 기간을 비운 계획 보기</small></div></button>`).join('')}</div></section>`;
+    const early = ahead(s).slice(0, 2);
+    if (early.length) html += `<section class="sec"><small>신청 공지 전이라도 준비는 시작할 수 있어요</small><header><h2>미리 준비할 대회</h2></header><div class="card" style="padding:11px 20px">${early.map((a) => `<button class="row" data-go="plan-${esc(a.id)}">${dateBox(aim(a).date)}<div><strong>${esc(a.title)}</strong><small>${left(a)} · 시험 기간을 비운 계획 보기</small></div></button>`).join('')}</div></section>`;
     html += `<section class="sec"><small>${u ? '입학 전에도 할 수 있는 것부터 모았어요' : '마감이 남은 활동만 모았어요'}</small><header><h2>추천 목록</h2></header>
       <div class="filter">${['all', ...kinds].map((k) => `<button data-filter="${k}" aria-pressed="${st.filter === k}">${k === 'all' ? '전체' : KINDS[k]}</button>`).join('')}</div>
       <div class="card" style="padding:11px 20px">${list.map((x) => `<button class="row" data-go="act-${esc(x.activity.id)}">${dateBox(when(x.activity), x.activity.deadline && gap(TODAY, x.activity.deadline) <= 7)}<div><strong>${esc(x.activity.title)}</strong><small>${esc(KINDS[x.activity.category] || x.activity.category)} · ${left(x.activity)}</small></div></button>`).join('') || '<p class="empty">해당하는 활동이 없습니다.</p>'}</div>
@@ -128,6 +138,10 @@ const V = {
     const old = u ? DATA.activities.filter((a) => past(a) && a.major_ids.includes(s.major_id)) : [];
     if (old.length) html += `<section class="sec"><small>2027년 일정은 아직 공지되지 않았어요</small><header><h2>작년 신입생 활동</h2></header><details class="card" style="padding:14px 20px"><summary>작년 사례 ${old.length}건 보기</summary>${old.map((a) => `<button class="row" data-go="act-${esc(a.id)}"><div><strong>${esc(a.title)}</strong><small>작년 사례 · ${esc(a.when)}</small></div></button>`).join('')}</details></section>`;
     return html;
+  },
+  ask() {
+    return head('진로 AI 비서', { back: 1 }) + `<div id="log" role="log">${bubbles()}</div>
+      <form id="asker"><input name="q" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="진로와 활동을 물어보세요" aria-label="질문"><button type="submit" aria-label="보내기">${I.send}</button></form>`;
   },
   act(id) {
     const r = rec(id), a = r?.activity;
@@ -146,7 +160,6 @@ const V = {
     const a = rec(id)?.activity, p = st.plans[id];
     if (!a || a.id !== id || !p) return head('4단계 계획', { back: 1 }) + '<p class="empty">계획을 만들 수 없는 활동입니다.</p>';
     const done = store.get(doneKey(id)) || [], begin = gap(TODAY, p.stages[0].start) > 6 ? p.stages[0].start : TODAY, first = plus(begin, -day(begin).getDay()), goal = p.goal || aim(a), lastDay = [a.deadline, p.goal?.date, ...p.stages.map((g) => g.end)].filter(Boolean).sort().pop(), weeks = Math.ceil((gap(first, lastDay) + 1) / 7);
-    // 접수처럼 시험 기간에 할 수밖에 없는 단계는 비운 날로 칠하지 않는다.
     const inside = (g, c) => g && g.start >= c.start && g.end <= c.end;
     let cells = '';
     for (let i = 0; i < weeks * 7; i++) {
@@ -171,6 +184,49 @@ const V = {
   }
 };
 
+function bubbles() {
+  const log = st.chat;
+  return `<p class="basis">학교 자료와 추천 결과에서 찾아 답합니다.</p>` + log.map((m, i) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : `<div class="bot"><p>${esc(m.text)}</p>${m.lines?.length ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(m.more || []).map((x) => `<p class="fine">${esc(x)}</p>`).join('')}
+      ${(m.cards || []).map((c) => { const a = rec(c.id)?.activity; return a ? `<button class="row" data-go="${c.plan ? `plan-${esc(a.id)}` : `act-${esc(a.id)}`}">${dateBox(when(a))}<div><strong>${esc(a.title)}</strong><small>${esc(c.sub)}${c.plan ? ' · 계획 보기' : ''}</small></div></button>` : ''; }).join('')}</div>
+      ${i === log.length - 1 && m.chips?.length ? `<div class="chipsq">${m.chips.map((c) => `<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}`)).join('');
+}
+async function ask(q) {
+  q = q.trim(); if (!q || st.busy) return;
+  const me = st.me, log = st.chat, show = () => { const el = $('#log'); if (!el || st.chat !== log) return; el.innerHTML = bubbles(); const mine = el.querySelectorAll('.mine'); $('#view').scrollTop = mine[mine.length - 1].offsetTop - 80; };
+  st.busy = true; log.push({ me: 1, text: q }); show();
+  let r; try { r = await ASK.answer(q, log); } catch (e) { console.error(e); r = { text: '답을 만들지 못했어요. 다른 말로 물어봐 주세요.' }; }
+  st.busy = false; if (me !== st.me) return;
+  log.push(r); show();
+}
+
+const COURSES = ['예시 과목 1', '예시 과목 2', '예시 과목 3'];
+const courses = () => (st.me.enroll_date > TODAY ? [] : COURSES); // 입학 전인 학생은 듣는 과목이 없다
+const BOTS = [['추천', ['기본 챗봇', '가벼운 챗봇']], ['다른 챗봇', ['챗봇 A', '챗봇 B', '챗봇 C', '챗봇 D']]];
+const SAMPLES = ['수강신청은 언제야?', '발표 자료 목차 짜는 법 알려줘', '나한테 맞는 공모전 있어?'];
+function sample(q) {
+  if (/공모전|대회|진로|취업|인턴|현장실습|활동|자격증|전공|마감|장학|스펙|비스킷/.test(q)) return { text: '진로와 활동은 비스킷 탭의 진로 AI 비서가 내 전공과 일정에 맞춰 알려 드려요.', hand: q };
+  if (/수강\s*신청/.test(q)) return { text: '학사일정에 나온 수강신청 날짜예요.', lines: DATA.calendar.filter((c) => /^수강신청 \(/.test(c.label) && c.start >= TODAY).slice(0, 4).map((c) => `${c.label}: ${span(c.start, c.end)}`) };
+  if (/발표|목차/.test(q)) return { text: '이런 순서로 짜 보세요.', lines: ['1. 주제를 고른 이유', '2. 풀고 싶은 문제', '3. 해결 방법', '4. 결과', '5. 느낀 점과 다음 계획'] };
+  if (/^(안녕|하이|반가)/.test(q)) return { text: '안녕하세요. 무엇을 도와드릴까요?' };
+  return { text: '시연용 화면이라 준비해 둔 예시 질문에만 답할 수 있어요. 아래 질문을 눌러 보세요.' };
+}
+function talks() {
+  const log = st.talk, end = log[log.length - 1];
+  return '<p class="basis">예시 대화입니다. 실제 학교 AI와 연결되어 있지 않습니다.</p>' + (log.length ? '' : `<p class="hi">${I.ai}${esc(nick(st.me))} 님, 무엇을 도와드릴까요?</p>`)
+    + log.map((m) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : m.wait ? `<p class="wait">${I.ai}답변을 준비하고 있어요…</p>` : `<div class="said"><small>예시 답변</small><p>${esc(m.text)}</p>${m.lines ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${m.hand ? `<button class="hand" data-hand="${esc(m.hand)}">${I.biskit('#fff', '#cfe6ff')}<span>진로 AI 비서에게 이어서 묻기</span>${I.next}</button>` : ''}</div>`)).join('')
+    + (end?.me || end?.wait ? '' : `<div class="chipsq">${SAMPLES.filter((x) => !log.some((m) => m.text === x)).map((x) => `<button data-talk="${esc(x)}">${esc(x)}</button>`).join('')}</div>`);
+}
+function talk(q) {
+  q = q.trim(); const log = st.talk; if (!q || log.some((m) => m.wait)) return;
+  const show = () => { const el = $('#talk'); if (!el || st.talk !== log) return; el.innerHTML = talks(); const mine = el.querySelectorAll('.mine'); $('#view').scrollTop = mine[mine.length - 1].offsetTop - 130; };
+  log.push({ me: 1, text: q }, { wait: 1 }); show();
+  setTimeout(() => { log[log.length - 1] = sample(q); show(); }, 700);
+}
+function botSheet() {
+  $('#sheet').innerHTML = `<div role="dialog" aria-label="챗봇 선택"><header class="bothead"><h2>챗봇 선택</h2><button data-close aria-label="닫기">${line('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header><p class="fine" style="margin:2px 0 6px">시연용 목록입니다. 무엇을 골라도 예시 답변은 같습니다.</p>${BOTS.map(([g, l]) => `<h3>${g}</h3>${l.map((n) => `<button class="bot1" data-bot="${esc(n)}" aria-pressed="${n === st.bot}"><i>${esc(n[0])}</i>${esc(n)}</button>`).join('')}`).join('')}</div>`;
+  $('#sheet').hidden = false;
+}
+
 let hold;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(hold); hold = setTimeout(() => el.classList.remove('on'), 2200); }
 const route = () => { const [n, id] = location.hash.slice(1).match(/^([^-]*)-?(.*)$/).slice(1); return [V[n] ? n : 'lock', id && decodeURIComponent(id)]; };
@@ -180,6 +236,7 @@ let last = '';
 async function draw() {
   const turn = ++st.draw, [n, id] = route(), view = $('#view');
   let need = n === 'plan' ? id : n === 'biskit' ? st.mine : null;
+  if (n === 'ask' && !st.chat.length) st.chat.push(ASK.hello());
   if (n === 'biskit') {
     const p = await API.picked(st.me);
     if (p?.activity && aim(p.activity).date) { st.extra = p.activity; need = st.mine = p.activity.id; }
@@ -189,17 +246,17 @@ async function draw() {
   if (turn !== st.draw) return;
   const same = last === location.hash, y = view.scrollTop;
   view.innerHTML = V[n](id);
-  view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['act', 'plan'].includes(n) ? ' enter' : '');
+  view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['ask', 'act', 'plan', 'room'].includes(n) ? ' enter' : '');
   view.scrollTop = same ? y : 0;
+  if (n === 'ask' && st.chat.length > 1 && !same) view.scrollTop = view.scrollHeight;
   last = location.hash;
-  $('#tabs').hidden = ['lock', 'act', 'plan'].includes(n);
+  $('#tabs').hidden = ['lock', 'ask', 'act', 'plan', 'room'].includes(n);
   $('#tabs').innerHTML = TABS.map(([k, t, i]) => `<button data-go="${k}"${k === n ? ' aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('');
 }
 
 async function choose(s) {
-  st.me = s; st.plans = {}; st.filter = 'all'; store.set('student', s.id);
+  st.me = s; st.plans = {}; st.chat = []; st.busy = false; st.talk = []; st.room = 'ai'; st.bot = '기본 챗봇'; st.filter = 'all'; store.set('student', s.id);
   const [r, p, m] = await Promise.all([API.recommend(s), API.push(s), API.mileage(s)]);
-  // 마감일이 없는 활동은 날짜 칸과 계획을 만들 수 없어 뺀다.
   st.recs = (r.items || []).filter((x) => x.activity && !past(x.activity) && (x.activity.deadline ? x.activity.deadline >= TODAY : x.activity.target === 'freshman' && aim(x.activity).date)); st.push = p; st.mile = m; st.mine = store.get(planKey()) || null; st.extra = null;
 }
 function sheet() {
@@ -215,17 +272,26 @@ document.addEventListener('click', async (e) => {
   else if ('back' in d) { if (history.length > 1 && st.moved) history.back(); else go('biskit'); }
   else if ('push' in d) { API.event(st.push.impression_id, 'click'); go('biskit'); }
   else if ('skip' in d) { if (st.push?.activity) API.event(st.push.impression_id, 'dismiss'); go('home'); }
+  else if ('ask' in d) ask(d.ask);
+  else if ('talk' in d) talk(d.talk);
+  else if ('hand' in d) { if (!st.chat.length) st.chat.push(ASK.hello()); await ask(d.hand); go('ask'); }
+  else if ('room' in d) { st.room = d.room === 'ai' ? 'ai' : +d.room; draw(); }
+  else if ('newtalk' in d) { st.talk = []; draw(); }
+  else if ('bots' in d) botSheet();
+  else if ('bot' in d) { st.bot = d.bot; $('#sheet').hidden = true; draw(); }
+  else if ('close' in d) $('#sheet').hidden = true;
   else if ('filter' in d) { st.filter = d.filter; draw(); }
   else if ('sheet' in d) sheet();
   else if ('student' in d) { await choose(st.students.find((s) => s.id === d.student)); $('#sheet').hidden = true; go('lock'); }
   else if ('start' in d) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); toast('비스킷 탭 맨 위에 담았습니다.'); draw(); }
-  else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); DATA.activities.forEach((a) => store.set(`done-${s.id}-${a.id}`, [])); }); const r = await API.reset(); st.mine = st.extra = null; toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
+  else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); DATA.activities.forEach((a) => store.set(`done-${s.id}-${a.id}`, [])); }); const r = await API.reset(); st.mine = st.extra = null; st.chat = []; st.talk = []; toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
   else if ('ics' in d) {
     try {
       await saveFile('nudge-plan.ics', await API.ics(st.me, rec(id).activity));
     } catch { toast('일정 파일을 만들지 못했습니다.'); }
   } else if ('no' in d) toast('시연용 화면이라 이 메뉴는 열리지 않습니다.');
 });
+document.addEventListener('submit', (e) => { e.preventDefault(); const f = e.target.elements.q, q = f.value; f.value = ''; if (e.target.id === 'talker') talk(q); else ask(q); });
 document.addEventListener('change', (e) => {
   const t = e.target.dataset?.task; if (!t) return;
   const k = doneKey(route()[1]), v = new Set(store.get(k) || []);
