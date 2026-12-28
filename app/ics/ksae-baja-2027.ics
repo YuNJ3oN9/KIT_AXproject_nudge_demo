@@ -1,0 +1,309 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Baja Student Korea 2027 (대학생 자작자동차대회) 준
+ 비 계획
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270206
+SUMMARY:1단계 요강 확인과 팀 구성 · Baja Student Korea 2027 (대
+ 학생 자작자동차대회)
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://www.ksae.org/jajak/bbs/?num
+ ber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s1-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270217
+SUMMARY:1단계 요강 확인과 팀 구성 · Baja Student Korea 2027 (대
+ 학생 자작자동차대회)
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://www.ksae.org/jajak/bbs/?num
+ ber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270301
+SUMMARY:2단계 기획과 자료 준비 · Baja Student Korea 2027 (대학
+ 생 자작자동차대회)
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://www.ksae.org/
+ jajak/bbs/?number=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s2-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270405
+SUMMARY:2단계 기획과 자료 준비 · Baja Student Korea 2027 (대학
+ 생 자작자동차대회)
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://www.ksae.org/
+ jajak/bbs/?number=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270405
+DTEND;VALUE=DATE:20270412
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270501
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270502
+DTEND;VALUE=DATE:20270503
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-3@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270504
+DTEND;VALUE=DATE:20270505
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-4@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270506
+DTEND;VALUE=DATE:20270513
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-5@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270514
+DTEND;VALUE=DATE:20270606
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-6@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270607
+DTEND;VALUE=DATE:20270614
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s3-7@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270619
+DTEND;VALUE=DATE:20270628
+SUMMARY:3단계 제작과 검증 · Baja Student Korea 2027 (대학생 자
+ 작자동차대회)
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.ksae.org/jajak/bbs/?n
+ umber=71835&mode=view&code=J_notice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270628
+DTEND;VALUE=DATE:20270717
+SUMMARY:4단계 마무리와 제출 · Baja Student Korea 2027 (대학생 
+ 자작자동차대회)
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://www.ksae.org/jajak/bbs/?number=71835&mode=view&code=J_noti
+ ce
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s4-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270718
+DTEND;VALUE=DATE:20270719
+SUMMARY:4단계 마무리와 제출 · Baja Student Korea 2027 (대학생 
+ 자작자동차대회)
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://www.ksae.org/jajak/bbs/?number=71835&mode=view&code=J_noti
+ ce
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-s4-2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270720
+DTEND;VALUE=DATE:20270723
+SUMMARY:4단계 마무리와 제출 · Baja Student Korea 2027 (대학생 
+ 자작자동차대회)
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://www.ksae.org/jajak/bbs/?number=71835&mode=view&code=J_noti
+ ce
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270210
+SUMMARY:준비 쉬는 기간 · 설 연휴(대체공휴일 포함)
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:준비 쉬는 기간 · 3·1절
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270424
+SUMMARY:준비 쉬는 기간 · 1학기 중간고사(예상)
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off3@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:준비 쉬는 기간 · 노동절
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off4@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270503
+DTEND;VALUE=DATE:20270504
+SUMMARY:준비 쉬는 기간 · 노동절 대체공휴일
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off5@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270505
+DTEND;VALUE=DATE:20270506
+SUMMARY:준비 쉬는 기간 · 어린이날
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off6@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:준비 쉬는 기간 · 부처님오신날
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off7@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270606
+DTEND;VALUE=DATE:20270607
+SUMMARY:준비 쉬는 기간 · 현충일
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off8@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270614
+DTEND;VALUE=DATE:20270619
+SUMMARY:준비 쉬는 기간 · 1학기 기말시험
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off9@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270717
+DTEND;VALUE=DATE:20270718
+SUMMARY:준비 쉬는 기간 · 제헌절
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-off10@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270719
+DTEND;VALUE=DATE:20270720
+SUMMARY:준비 쉬는 기간 · 제헌절 대체공휴일
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270723
+DTEND;VALUE=DATE:20270724
+SUMMARY:대회 시작 · Baja Student Korea 2027 (대학생 자작자동차
+ 대회)
+DESCRIPTION:https://www.ksae.org/jajak/bbs/?number=71835&mode=view&code=J_n
+ otice
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ksae-baja-2027-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270725
+DTEND;VALUE=DATE:20270726
+SUMMARY:대회 종료 · Baja Student Korea 2027 (대학생 자작자동차
+ 대회)
+DESCRIPTION:https://www.ksae.org/jajak/bbs/?number=71835&mode=view&code=J_n
+ otice
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

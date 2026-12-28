@@ -1,0 +1,71 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:2027년 Power Engineering School(PES) Winter Camp 34기 학교
+  추천 준비 계획
+BEGIN:VEVENT
+UID:demo-kit-pes-winter-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270112
+DTEND;VALUE=DATE:20270114
+SUMMARY:1단계 모집 내용 확인 · 2027년 Power Engineering School(PE
+ S) Winter Camp 34기 학교 추천
+DESCRIPTION:모집 대상과 일정 확인\n필요한 서류 적어 두기\
+ n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=
+ 585502
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-pes-winter-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270116
+SUMMARY:2단계 자료 준비 · 2027년 Power Engineering School(PES) Wint
+ er Camp 34기 학교 추천
+DESCRIPTION:신청에 필요한 기록과 서류 모으기\n공고: https:/
+ /www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=585502
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-pes-winter-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270118
+SUMMARY:3단계 신청서 작성 · 2027년 Power Engineering School(PES) W
+ inter Camp 34기 학교 추천
+DESCRIPTION:신청서 쓰기\n빠진 항목 확인하기\n공고: https://w
+ ww.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=585502
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-pes-winter-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270118
+DTEND;VALUE=DATE:20270119
+SUMMARY:4단계 제출과 확인 · 2027년 Power Engineering School(PES) W
+ inter Camp 34기 학교 추천
+DESCRIPTION:마감 전날까지 신청하기\n접수됐는지 확인하기\
+ n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=
+ 585502
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-pes-winter-2027-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270119
+DTEND;VALUE=DATE:20270120
+SUMMARY:교내 제출 마감 (18:00까지) · 2027년 Power Engineering Sch
+ ool(PES) Winter Camp 34기 학교 추천
+DESCRIPTION:https://www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleN
+ o=585502
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:교내 제출 마감 (18:00까지) · 2027년 Power Engineering
+  School(PES) Winter Camp 34기 학교 추천
+END:VALARM
+END:VEVENT
+END:VCALENDAR

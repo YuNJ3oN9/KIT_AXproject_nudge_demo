@@ -1,0 +1,84 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:2027 KRISS 60초 숏폼 공모전 '측정으로 소개해요' 
+ 준비 계획
+BEGIN:VEVENT
+UID:demo-kriss-shortform-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270114
+SUMMARY:1단계 요강 확인과 팀 구성 · 2027 KRISS 60초 숏폼 공
+ 모전 '측정으로 소개해요'
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://www.kriss.re.kr/board.es?mi
+ d=a10503000000&bid=0002&act=view&list_no=63973&nPage=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kriss-shortform-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270120
+SUMMARY:2단계 기획과 자료 준비 · 2027 KRISS 60초 숏폼 공모
+ 전 '측정으로 소개해요'
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://www.kriss.re.
+ kr/board.es?mid=a10503000000&bid=0002&act=view&list_no=63973&nPage=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kriss-shortform-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270120
+DTEND;VALUE=DATE:20270127
+SUMMARY:3단계 제작과 검증 · 2027 KRISS 60초 숏폼 공모전 '측
+ 정으로 소개해요'
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.kriss.re.kr/board.es?
+ mid=a10503000000&bid=0002&act=view&list_no=63973&nPage=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kriss-shortform-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270129
+SUMMARY:4단계 마무리와 제출 · 2027 KRISS 60초 숏폼 공모전 '
+ 측정으로 소개해요'
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://www.kriss.re.kr/board.es?mid=a10503000000&bid=0002&act=vie
+ w&list_no=63973&nPage=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kriss-shortform-2027-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:접수 마감 (23:59까지) · 2027 KRISS 60초 숏폼 공모전 '
+ 측정으로 소개해요'
+DESCRIPTION:https://www.kriss.re.kr/board.es?mid=a10503000000&bid=0002&act=
+ view&list_no=63973&nPage=1
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:접수 마감 (23:59까지) · 2027 KRISS 60초 숏폼 공모
+ 전 '측정으로 소개해요'
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kriss-shortform-2027-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:결과 발표 예정 · 2027 KRISS 60초 숏폼 공모전 '측정
+ 으로 소개해요'
+DESCRIPTION:https://www.kriss.re.kr/board.es?mid=a10503000000&bid=0002&act=
+ view&list_no=63973&nPage=1
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

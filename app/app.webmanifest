@@ -1,0 +1,10 @@
+{
+  "name": "비스킷 탭 앱 시연 화면",
+  "short_name": "비스킷 시연",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffd84d",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

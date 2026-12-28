@@ -1,0 +1,71 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:학부생 학술대회 참가비 및 논문 장려금 지원 
+ 준비 계획
+BEGIN:VEVENT
+UID:demo-kit-paper-support-2026-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270123
+SUMMARY:1단계 모집 내용 확인 · 학부생 학술대회 참가비 
+ 및 논문 장려금 지원
+DESCRIPTION:모집 대상과 일정 확인\n필요한 서류 적어 두기\
+ n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=
+ 578950
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-paper-support-2026-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270126
+SUMMARY:2단계 자료 준비 · 학부생 학술대회 참가비 및 논
+ 문 장려금 지원
+DESCRIPTION:신청에 필요한 기록과 서류 모으기\n공고: https:/
+ /www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=578950
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-paper-support-2026-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270130
+SUMMARY:3단계 신청서 작성 · 학부생 학술대회 참가비 및 
+ 논문 장려금 지원
+DESCRIPTION:신청서 쓰기\n빠진 항목 확인하기\n공고: https://w
+ ww.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=578950
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-paper-support-2026-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:4단계 제출과 확인 · 학부생 학술대회 참가비 및 
+ 논문 장려금 지원
+DESCRIPTION:마감 전날까지 신청하기\n접수됐는지 확인하기\
+ n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleNo=
+ 578950
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-kit-paper-support-2026-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+SUMMARY:신청 마감 · 학부생 학술대회 참가비 및 논문 장려
+ 금 지원
+DESCRIPTION:https://www.kumoh.ac.kr/ko/sub06_01_01_01.do?mode=view&articleN
+ o=578950
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:신청 마감 · 학부생 학술대회 참가비 및 논문 
+ 장려금 지원
+END:VALARM
+END:VEVENT
+END:VCALENDAR

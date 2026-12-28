@@ -1,0 +1,113 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:2027년 정기 기사 제2회 필기 원서접수 준비 계
+ 획
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270214
+DTEND;VALUE=DATE:20270301
+SUMMARY:1단계 응시자격 확인과 이론 정리 · 2027년 정기 기
+ 사 제2회 필기 원서접수
+DESCRIPTION:큐넷에서 응시자격 확인하기\n종목과 출제 기준
+  정하기\n과목별 핵심 이론 정리\n공고: https://mods.go.kr/boa
+ rdDownload.es?bid=1801&list_no=448182&seq=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-s1-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:1단계 응시자격 확인과 이론 정리 · 2027년 정기 기
+ 사 제2회 필기 원서접수
+DESCRIPTION:큐넷에서 응시자격 확인하기\n종목과 출제 기준
+  정하기\n과목별 핵심 이론 정리\n공고: https://mods.go.kr/boa
+ rdDownload.es?bid=1801&list_no=448182&seq=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270303
+DTEND;VALUE=DATE:20270324
+SUMMARY:2단계 이론 마무리 · 2027년 정기 기사 제2회 필기 
+ 원서접수
+DESCRIPTION:남은 과목 핵심 이론 정리\n과목별로 약한 부분 
+ 적기\n공고: https://mods.go.kr/boardDownload.es?bid=1801&list_no=44818
+ 2&seq=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270412
+SUMMARY:3단계 기출문제 풀이 · 2027년 정기 기사 제2회 필기
+  원서접수
+DESCRIPTION:최근 기출문제 풀기\n틀린 문제 유형 정리\n공고
+ : https://mods.go.kr/boardDownload.es?bid=1801&list_no=448182&seq=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:4단계 원서접수 · 2027년 정기 기사 제2회 필기 원서
+ 접수
+DESCRIPTION:접수 첫날에 원서 내기\n시험 날짜를 확인하고 
+ 계획 다시 만들기\n공고: https://mods.go.kr/boardDownload.es?bid=1
+ 801&list_no=448182&seq=1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:준비 쉬는 기간 · 3·1절
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-off1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270424
+SUMMARY:준비 쉬는 기간 · 1학기 중간고사(예상)
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270412
+DTEND;VALUE=DATE:20270413
+SUMMARY:필기 접수 시작 · 2027년 정기 기사 제2회 필기 원서
+ 접수
+DESCRIPTION:https://mods.go.kr/boardDownload.es?bid=1801&list_no=448182&seq
+ =1
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-eng-cert-2027-2-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270415
+DTEND;VALUE=DATE:20270416
+SUMMARY:필기 접수 마감 · 2027년 정기 기사 제2회 필기 원서
+ 접수
+DESCRIPTION:https://mods.go.kr/boardDownload.es?bid=1801&list_no=448182&seq
+ =1
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:필기 접수 마감 · 2027년 정기 기사 제2회 필기 
+ 원서접수
+END:VALARM
+END:VEVENT
+END:VCALENDAR

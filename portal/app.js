@@ -1,0 +1,352 @@
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const view = $('#view');
+
+const AXES = [['theory', '전공이론'], ['research', '연구·학술'], ['project', '실무프로젝트'], ['tools', '전문도구'], ['cert', '자격·인증'], ['global', '글로벌역량']];
+const AXIS = Object.fromEntries(AXES);
+const RULES = { theory: '평점을 55~95점으로 환산', research: '학부연구생 +30, 논문 +35', project: '인턴 +30, 공모전 +25, 동아리 +20', tools: '학년별 필수 도구 55~95점', cert: '기사 자격 +40, 전공 교육 +30', global: '공인어학 성적 +55' };
+const EXPS = [['club', '학술·설계 동아리', '자작차, 드론, 로봇'], ['lab', '학부연구생', '연구실 인턴십'], ['intern', '인턴', '기업·기관 현장실습'], ['contest', '공모전·해커톤', '교내외 참가'], ['cert', '기사 자격증', '도구 공인 인증 포함'], ['paper', '논문 게재', '학술대회, 저널'], ['language', '공인어학성적', 'TOEIC, OPIc 등'], ['training', '전공 관련 교육', '부트캠프, 세미나']];
+const KIND = { contest: '공모전', job: '채용·인턴', program: '교내 비교과', education: '교육', cert: '자격시험', explore: '전공 탐색', entrance: '입학 준비', basic: '기초 교육', major: '전공 선택 준비' };
+const STAGES = ['탐색', '경험', '준비', '지원'];
+const STEPS = [['info', '학적 정보', '전공, 학년'], ['record', '성적·비교과', '평점, 경험'], ['analysis', '역량 분석', '진단, 추천'], ['plan', '맞춤 캘린더', '일정, 내보내기']];
+const DAYS = '일월화수목금토';
+
+const day = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
+let today = WEB.today; // 시작할 때 API.today()로 바뀐다
+const left = (s) => Math.round((day(s) - day(today)) / 864e5);
+const md = (s) => { const d = day(s); return `${d.getMonth() + 1}월 ${d.getDate()}일(${DAYS[d.getDay()]})`; };
+const span = (a, b) => (a === b ? md(a) : `${md(a)}부터 ${md(b)}까지`);
+const dday = (s) => { if (!s) return '마감 미정'; const n = left(s); return n > 0 ? `D-${n}` : n === 0 ? '오늘 마감' : '마감'; };
+const past = (a) => a.status === 'past_example'; // 작년 사례. 신청할 수 있는 활동처럼 보이면 안 된다.
+const guess = (a) => (a.events || []).find((e) => e.estimated)?.date; // 공개 전이라 팀이 예상한 날짜
+const due = (a) => (past(a) ? '작년 사례' : a.status === 'always' ? '언제나 가능' : !a.deadline && guess(a) ? `${+guess(a).slice(5, 7)}월 예상` : !a.deadline && a.status_label ? a.status_label : dday(a.deadline));
+const web = (u) => (/^https?:\/\//.test(u || '') ? u : '');
+
+const S = { students: [], majors: [], student: null, draft: null, choice: null, cert: null, banner: null, answered: false, closed: false, diag: null, recs: null, pick: null, plan: null, month: null, key: '' };
+const major = (id) => S.majors.find((m) => m.id === id) || S.majors[0];
+// 입학 전 학생은 학년 대신 "2027학번 입학 예정"으로 보여 준다.
+const entering = (s) => s.enroll_date > today && s.year === 1;
+const grade = (s) => (entering(s) ? `${s.admission_year}학번 입학 예정` : `${s.year}학년`);
+const draftKey = () => JSON.stringify(S.draft);
+const remember = () => { try { sessionStorage.setItem('nudge', JSON.stringify({ id: S.student.id, draft: S.draft, pick: S.pick })); } catch { /* 저장이 막혀도 시연은 계속된다 */ } };
+
+/* ---------- 포털 ---------- */
+const flight = `<svg class="flight" viewBox="0 0 220 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2558"/><stop offset="1" stop-color="#1f6fc4"/></linearGradient></defs>
+  <rect width="220" height="150" fill="url(#sky)"/>
+  <path d="M0 122 Q40 104 82 118 T160 112 T220 118 V150 H0Z" fill="#0d3a7a"/>
+  <path d="M0 150 L0 138 L220 126 V150Z" fill="#081c42"/>
+  <path d="M6 146 L30 144 M42 143 L66 141 M78 140 L102 138 M114 137 L138 135" stroke="#fff" stroke-width="2.5" opacity=".75"/>
+  <path d="M58 137 C96 130 122 98 142 54" fill="none" stroke="#ffb27a" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
+  <g fill="#ff8a3c"><circle cx="58" cy="137" r="4"/><circle cx="94" cy="118" r="4"/><circle cx="121" cy="92" r="4"/></g>
+  <g class="plane" transform="translate(146 46) rotate(-38)"><path d="M-24 0 Q-22 -5 -10 -5 L18 -5 Q28 -3 30 1 Q24 5 12 5 L-18 5Z" fill="#fff"/><path d="M-18 5 L12 5 Q24 5 30 1 L-23 1Z" fill="#c3d8f2"/><path d="M-23 -2 L-31 -16 L-24 -16 L-12 -4Z" fill="#ff8a3c"/><path d="M4 1 L-14 18 L-6 18 L16 2Z" fill="#dce9f8"/><path d="M6 -5 L-5 -15 L1 -15 L15 -5Z" fill="#9dbbe0"/></g>
+</svg>`;
+
+function bannerHtml(b) {
+  if (!b) return '<button class="nudge-tab" type="button" data-do="enter">내 역량 분석 보기</button>';
+  if (S.closed) return '<button class="nudge-tab" type="button" data-do="reopen">맞춤 활동 다시 보기</button>';
+  const a = b.activity || {};
+  return `<aside class="nudge" data-style="${esc(b.style)}" aria-label="맞춤 활동 알림">
+    ${flight}
+    <button class="x" type="button" data-do="dismiss" aria-label="알림 닫기">×</button>
+    <div class="nudge-body">
+      <h2>${esc(b.headline)}</h2>
+      <p>${esc(b.body)}</p>
+      ${b.source === 'llm' && !b.by ? '<small class="by">Powered by Kanana</small>' : ''}
+      <div class="ticket"><span>${esc(KIND[a.category] || a.category)}</span><b>${esc(a.title)}</b><strong${due(a) === dday(a.deadline) ? '' : ' class="word"'}>${esc(due(a))}</strong></div>
+      <ul>${(b.reasons || []).slice(0, 3).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      <button class="go" type="button" data-do="enter">내 역량 분석 보기</button>
+    </div></aside>`;
+}
+
+const ic = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const PLUS = `<i class="more" aria-hidden="true">${ic('M12 7v10M7 12h10')}</i>`;
+const MENU = { 강의시간표: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4', 공결신청: 'M5 4h14v16H5zM9 9h6M9 13h4', 성적조회: 'M5 20V12M12 20V5M19 20v-9', 전자출결: 'M5 12l5 5 9-10', 클리커: 'M7 3h10v18H7zM10 8h4M10 12h4M10 16h4', '학생역량관리 시스템': 'M4 20h16M6 16l4-5 3 3 5-8M18 6h-4M18 6v4' };
+const QUICK = [['개설강좌안내', '<rect x="4" y="5" width="16" height="11" rx="1.500"/><path class="lt" d="M7 9h10v1.500H7zM7 12h6v1.500H7z"/><path d="M8 16h2l-2 5H6zM14 16h2l2 5h-2z"/>'], ['MyHome', '<path class="md" d="M3 12 12 4l9 8v8H3z"/><circle cx="16" cy="14" r="2.500"/><path d="M11.500 21q.5-4.500 4.500-4.500t4.500 4.500z"/>'], ['Q&amp;A', '<circle cx="10" cy="10" r="7"/><path class="md" d="M22 15a5.500 5.500 0 1 0-3 4.900l2.600.9-.7-2.600q1.100-1.500 1.100-3.200z"/>'], ['생활관안내', '<path class="md" d="M3 8h9v12H3z"/><path d="M11 4h10v16H11z"/><path class="lt" d="M14 8h1.600v2H14zM17 8h1.600v2H17zM14 13h1.600v2H14zM17 13h1.600v2H17z"/>']];
+
+function portal() {
+  const s = S.student, m = major(s.major_id), d = day(today), list = s.programs || [], dots = (x) => x.replace(/-/g, '.');
+  const news = ['예시 공지: 계절학기 수강 안내', '예시 공지: 도서관 이용 시간 변경', '예시 공지: 비교과 프로그램 참여자 모집', '예시 공지: 장학금 신청 안내', '예시 공지: 생활관 입사 신청'];
+  const box = (cls, color, icon, title, body) => `<section class="card stat ${cls}"><h2><i style="background:${color}">${ic(icon)}</i>${title}${PLUS}</h2>${body}</section>`;
+  view.className = 'portal';
+  view.innerHTML = `
+  <header class="p-head"><div class="p-util"><p>${['도움말', '통합게시판', '사용자문의 게시판', '한국어'].map((x) => `<span>${x}</span>`).join('')}</p></div>
+    <div class="p-in"><div class="p-brand">${$('#brand')?.innerHTML || ''}<h1>학생 포털 <small>시연용 구상 화면</small></h1><span class="p-search">${ic('M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13M15.500 15.500 20 20')}검색어를 입력하세요</span></div>
+    <div class="p-nav">${['홈페이지', '통합정보시스템', '웹메일', '학습관리시스템', '학생역량관리', '통합연구비관리', '도서관'].map((x) => `<span>${x}</span>`).join('')}</div></div></header>
+  <div class="p-grid">
+    <div class="p-side">${bannerHtml(S.banner)}</div>
+    <div class="p-main">
+      <section class="me"><div class="me-card"><div class="me-top"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#e8e3ff"/><circle cx="30" cy="24" r="10" fill="#6b58c9"/><path d="M11 53q3-17 19-17t19 17q-8 7-19 7t-19-7z" fill="#6b58c9"/></svg>
+        <p>${esc(m.name)} ${esc(grade(s))}<b>${esc(s.name)}<em> 님</em></b><span>가상 학생 · 시연용 자료</span></p></div>
+        <dl><div><dt>누적 평점</dt><dd>${s.gpa == null ? '입학 전' : `<u>${esc(s.gpa)}</u><i>/4.5</i>`}</dd></div><div><dt>비교과 마일리지</dt><dd><u>${esc(s.mileage)}</u></dd></div><div><dt>공결신청현황<small>(신청/승인)</small></dt><dd>0/0</dd></div><div><dt>도서대출현황<small>(대출/연체)</small></dt><dd>0/0</dd></div></dl></div>
+        <div class="me-menu">${Object.entries(MENU).map(([k, p]) => `<span>${ic(p)}${k}</span>`).join('')}</div></section>
+      <section class="card news"><h2 class="drop" style="--c:#cf70e2"><i>${ic('M4 10v4h3l5 4V6L7 10zM15.500 9q2 3 0 6M18 7q3.500 5 0 10')}</i>공지사항</h2><div><p class="cats"><b>포털공지</b><span>학사</span><span>행사</span><span>일반</span></p><ul>${news.map((t, i) => `<li><span>${t}</span><time>${dots(plus(today, -i * 2 - 1))}</time></li>`).join('')}</ul></div>${PLUS}</section>
+      <section class="card sched"><h2 class="drop" style="--c:#3fb2c6"><i>${ic('M4 6h16v14H4zM4 10h16M9 3v4M15 3v4')}</i>일정</h2><p class="big">${String(d.getMonth() + 1).padStart(2, '0')}<small><span aria-hidden="true">‹</span>${d.getFullYear()}<span aria-hidden="true">›</span></small></p><ul>${S.calendar.filter((c) => c.end >= today).slice(0, 4).map((c) => `<li><time>${dots(c.start)}~${dots(c.end)}</time><span>${esc(c.label)}</span></li>`).join('') || '<li>예정된 일정이 없습니다.</li>'}</ul>${PLUS}</section>
+      <div class="stats">
+      ${box('', '#7ea4f4', 'M5 4h14v16H5zM8 9h8M8 13h5M13 17l5-5', '비교과 활동', `<p><span>비교과 마일리지</span><b>${esc(s.mileage)}점</b></p><ul>${list.slice(0, 4).map((p) => `<li><span>${esc(p.title)}</span><time>${esc(p.mileage)}</time></li>`).join('') || '<li>기록이 없습니다.</li>'}</ul>`)}
+      ${box('', '#7ea4f4', 'M12 4l2.400 5 5.600.6-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.600 9.600 9z', '인재인증 마일리지', S.cert ? `<p><span>누적 점수</span><b>${Number(S.cert.total).toLocaleString()}점</b></p><ul>${(S.cert.levels || []).map((x) => `<li><span>${x.no}단계 기준</span><time>${Number(x.threshold).toLocaleString()}</time></li>`).join('')}</ul>` : '<ul><li>기록이 없습니다.</li></ul>')}
+      ${box('', '#f0699b', 'M9 12a4 4 0 1 1 0-.1M13 7l6 0M13 12h6M7 17h12', '공결신청현황', '<ul><li>신청한 내역이 없습니다.</li></ul>')}</div>
+    </div>
+    <div class="quick" aria-hidden="true"><b>QUICK<br>MENU</b>${QUICK.map(([t, p]) => `<span><svg viewBox="0 0 24 24">${p}</svg>${t}</span>`).join('')}</div></div>
+  <button class="top" type="button" data-do="top" aria-label="맨 위로">↑<span>TOP</span></button>`;
+}
+
+/* ---------- 대시보드 공통 ---------- */
+function shell(i, body) {
+  view.className = 'dash';
+  view.innerHTML = `
+  <header class="d-head"><div class="d-in">
+    <div><h1>KIT Eng-Nudge</h1><p>지능형 진로 탐색 플랫폼</p></div>
+    <div class="d-me"><span><b>${esc(S.student.name)}</b> 님 · ${esc(major(S.draft.major_id).name)} ${esc(grade(S.draft))}</span><a href="#portal">포털로 돌아가기</a></div>
+  </div></header>
+  <nav class="steps" aria-label="진행 단계"><ol>${STEPS.map(([k, t, sub], n) => {
+    const can = n <= 2 || S.pick;
+    return `<li class="${n < i ? 'done' : n === i ? 'now' : ''}"><a ${can ? `href="#${k}"` : 'aria-disabled="true"'} ${n === i ? 'aria-current="step"' : ''}><i>${n < i ? '✓' : n + 1}</i><span>${t}<small>${sub}</small></span></a></li>`;
+  }).join('')}</ol></nav>
+  <div class="d-body">${body}</div>`;
+}
+const foot = (prev, next) => `<div class="foot">${prev ? `<a class="btn ghost" href="#${prev[0]}">${prev[1]}</a>` : '<span></span>'}${next ? `<a class="btn" href="#${next[0]}">${next[1]}</a>` : ''}</div>`;
+
+/* ---------- 1단계 ---------- */
+// 전공을 아직 정하지 않은 모집단위(자율전공학부)는 도구와 진로 대신 고를 수 있는 전공과 배정 절차를 보여 준다.
+const NONE = '학교 자료에서 확인 안 됨';
+const join = (list) => (list || []).map(esc).join(', ');
+function majorCard(m) {
+  const stale = m.curriculum_status !== 'confirmed' && m.curriculum_label, u = web(m.source_url), tools = [...new Set(Object.values(m.tools_by_year || {}).flat())];
+  return `<details class="mj"><summary><span>${esc(m.name)}<small>${m.college === m.name ? '' : esc(m.college)}</small></span></summary>
+    <dl><div><dt>주요 과목${stale ? `<small>${esc(stale)}</small>` : ''}</dt><dd>${[1, 2, 3, 4].map((y) => [y, (m.key_courses || {})[y]]).filter(([, c]) => c?.length).map(([y, c]) => `<p><b>${y}학년</b> ${join(c)}</p>`).join('') || NONE}</dd></div>
+    <div><dt>다루는 도구</dt><dd>${join(tools) || NONE}</dd></div>
+    <div><dt>이어지는 진로</dt><dd>${join(m.careers) || NONE}</dd></div>
+    <div><dt>관련 자격증</dt><dd>${join(m.certificates) || NONE}${m.certificates_note ? `<small>${esc(String(m.certificates_note).replace(/\s*\(https?:[^)]*\)/g, ''))}</small>` : ''}</dd></div></dl>
+    ${u ? `<p class="src"><a href="${esc(u)}" target="_blank" rel="noopener">학교 자료 보기</a></p>` : ''}</details>`;
+}
+function choice(m) {
+  const list = (m.selectable_major_ids || []).map((id) => S.majors.find((x) => x.id === id)).filter(Boolean), r = m.assignment || {}, c = S.choice, old = c?.schedule_2026_2;
+  const when = (x) => (x.start ? `${x.start.slice(0, 4)}년 ` + span(x.start, x.end || x.start) : esc(x.note || '아직 공개 전'));
+  return `<section class="pickable"><h3>고를 수 있는 전공 ${list.length}개</h3>
+    <p class="rule"><b>${esc(r.text)}</b>${r.over_limit_text ? `<span>${r.limit_pct ? esc(r.limit_pct) + '% ' : '인원 '}초과 시 선발 기준은 ${esc(r.over_limit_text)}입니다.</span>` : ''}</p>
+    <div class="mjs">${list.map(majorCard).join('')}</div>
+    ${web(m.source_url) ? `<p class="src"><a href="${esc(m.source_url)}" target="_blank" rel="noopener">선택 가능 전공 공지 보기</a>${m.verified_at ? ` · ${esc(m.verified_at)} 확인` : ''}</p>` : ''}</section>
+  ${c ? `<section class="procedure"><h3>전공을 정하기까지</h3>
+    <ol>${[...(c.steps || [])].sort((a, b) => a.order - b.order).map((x) => `<li><h4>${esc(x.title)}</h4><p class="when">${esc(x.when)}</p><p>${esc(x.text)}</p>${web(x.source_url) ? `<a href="${esc(x.source_url)}" target="_blank" rel="noopener">근거 자료<span class="sr"> ${esc(x.title)}</span></a>` : ''}</li>`).join('')}</ol>
+    <dl class="dates">${(c.schedule_2027 || []).map((x) => `<div><dt>${esc(x.label)}</dt><dd>${when(x)}</dd></div>`).join('')}${old ? `<div><dt>${esc(old.label)}</dt><dd>${esc(old.apply.replace(/(\d\d:\d\d):\d\d/, '$1'))}</dd></div>` : ''}</dl></section>` : ''}`;
+}
+function info() {
+  const d = S.draft, m = major(d.major_id), colleges = [...new Set(S.majors.map((x) => x.college))];
+  const changed = d.major_id !== S.student.major_id || d.year !== S.student.year;
+  const opt = (v, t, on) => `<option value="${esc(v)}" ${on ? 'selected' : ''}>${esc(t)}</option>`;
+  shell(0, `<h2 tabindex="-1">학적 정보를 확인해 주세요</h2>
+  <p class="lead">가상 학생의 정보를 채워 두었습니다. 다른 진로가 궁금하면 전공이나 학년을 바꿔서 살펴볼 수 있습니다.</p>
+  <div class="fields">
+    <label for="college">학부<select id="college">${colleges.map((c) => opt(c, c, c === m.college)).join('')}</select></label>
+    <label for="major">전공<select id="major">${S.majors.filter((x) => x.college === m.college).map((x) => opt(x.id, x.name, x.id === m.id)).join('')}</select></label>
+    <label for="year">학년<select id="year">${[1, 2, 3, 4].map((y) => opt(y, y === 1 ? grade({ ...S.student, year: 1 }) : y + '학년', y === d.year)).join('')}</select></label>
+  </div>
+  ${changed ? `<p class="note">원래 학적은 ${esc(major(S.student.major_id).name)} ${esc(grade(S.student))}입니다. 바꾼 내용은 이 분석에만 쓰입니다. <button type="button" data-do="revert">원래대로</button></p>` : ''}
+  ${m.undecided ? choice(m) : `<div class="two">
+    <section class="path"><h3>학년별로 다루는 도구</h3><ol>${[1, 2, 3, 4].map((y) => `<li class="${y === d.year ? 'on' : y < d.year ? 'past' : ''}"><b>${y}학년</b><span>${((m.tools_by_year || {})[y] || []).map(esc).join(', ') || '정보 없음'}</span></li>`).join('')}</ol></section>
+    <section class="jobs"><h3>이 전공과 이어지는 진로</h3><ul>${(m.careers || []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul></section>
+  </div>`}
+  ${foot(null, ['record', '다음: 성적·비교과 확인'])}`);
+}
+
+/* ---------- 2단계 ---------- */
+function record() {
+  const d = S.draft, total = d.mileage;
+  shell(1, `<h2 tabindex="-1">성적과 비교과 경험을 확인해 주세요</h2>
+  <p class="lead">여기 입력한 내용으로 여섯 가지 역량을 계산합니다. 빠진 경험이 있으면 표시해 주세요.</p>
+  <div class="two rec">
+    <section><h3><label for="gpa">누적 평점</label></h3>
+      <div class="gpa"><output id="gpaOut" for="gpa">${d.gpa == null ? '입학 전' : Number(d.gpa).toFixed(1)}</output><span ${d.gpa == null ? 'hidden' : ''}>/ 4.5</span></div>
+      <input id="gpa" type="range" min="0" max="4.5" step="0.1" value="${esc(d.gpa ?? 0)}"${d.gpa == null ? ' aria-valuetext="입학 전"' : ''}>${S.student.gpa == null ? `
+      <p class="fine">아직 성적이 없어 전공이론은 '진단 전'으로 둡니다. 막대를 움직이면 예상 평점으로 살펴볼 수 있습니다. <button class="undo" type="button" data-do="nogpa" ${d.gpa == null ? 'hidden' : ''}>입학 전으로 되돌리기</button></p>` : ''}
+      <h3 class="gap">비교과 활동 기록</h3>
+      <p class="sum"><b>${esc(total)}</b> 마일리지, 프로그램 ${(d.programs || []).length}건</p>
+      <ul class="prog">${(d.programs || []).map((p) => `<li><span>${esc(p.title)}</span><i style="width:${Math.max(4, Math.min(100, (p.mileage / Math.max(1, ...d.programs.map((x) => x.mileage))) * 100))}%"></i><b>${esc(p.mileage)}</b></li>`).join('') || '<li>기록이 없습니다.</li>'}</ul>
+      <p class="fine">가상 학생의 기록이며 실제 BISKIT과 연결되어 있지 않습니다.</p></section>
+    <section><fieldset><legend>해 본 경험을 모두 골라 주세요</legend><div class="exps">${EXPS.map(([k, t, s]) => `<label for="x-${k}"><input type="checkbox" id="x-${k}" value="${k}" ${d.experiences.includes(k) ? 'checked' : ''}><span>${t}<small>${s}</small></span></label>`).join('')}</div></fieldset></section>
+  </div>
+  <details><summary>점수를 계산하는 기준</summary><table><tbody>${AXES.map(([k, t]) => `<tr><th scope="row">${t}</th><td>${RULES[k]}</td></tr>`).join('')}</tbody></table></details>
+  ${foot(['info', '이전'], ['analysis', '역량 분석 보기'])}`);
+}
+
+/* ---------- 3단계 ---------- */
+function radar(sc) {
+  const cx = 230, cy = 180, R = 118, pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * R * v / 100, cy + Math.sin(a) * R * v / 100]; };
+  const poly = (f) => AXES.map((_, i) => pt(i, f(i)).map((n) => n.toFixed(1)).join(',')).join(' '), val = (i) => Math.max(0, Math.min(100, +sc[AXES[i][0]] || 0)), none = (i) => sc[AXES[i][0]] == null;
+  const score = (i) => (none(i) ? '진단 전' : `${val(i)}점`), known = AXES.map((_, i) => i).filter((i) => !none(i));
+  const anchor = ['middle', 'start', 'start', 'middle', 'end', 'end'], off = [[0, -26], [12, -10], [12, 6], [0, 20], [-12, 6], [-12, -10]];
+  return `<div class="radar"><svg viewBox="0 0 460 366" role="img" aria-label="여섯 역량 점수. ${AXES.map(([, t], i) => `${t} ${score(i)}`).join(', ')}">
+    ${[25, 50, 75, 100].map((r) => `<polygon class="ring" points="${poly(() => r)}"/>`).join('')}
+    ${AXES.map((_, i) => { const [x, y] = pt(i, 100); return `<line class="ring" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join('')}
+    <polygon class="area" points="${known.map((i) => pt(i, val(i)).map((n) => n.toFixed(1)).join(',')).join(' ')}"/>
+    ${AXES.map(([k, t], i) => { const [x, y] = pt(i, val(i)), [lx, ly] = pt(i, 100), [ox, oy] = off[i];
+    return `<text class="ax" x="${lx + ox}" y="${ly + oy}" text-anchor="${anchor[i]}">${t}<tspan class="n" x="${lx + ox}" dy="18">${none(i) ? '진단 전' : val(i)}</tspan></text>${none(i) ? '' : `<g class="pt" data-tip="${t} ${val(i)}점 · ${RULES[k]}"><circle class="dot" cx="${x}" cy="${y}" r="5"/><circle class="hit" cx="${x}" cy="${y}" r="18"/></g>`}`; }).join('')}
+  </svg><div class="tip" hidden></div></div>`;
+}
+const names = (list) => (list || []).map((x) => AXIS[x] || x);
+
+function analysis() {
+  const g = S.diag, st = g.stage, items = S.recs, empty = AXES.some(([k]) => g.scores[k] == null) ? '진단 전' : '없음';
+  shell(2, `<h2 tabindex="-1">${esc(S.student.name)} 님의 역량 분석</h2>
+  <div class="two diag">
+    <section>${radar(g.scores)}
+      <details><summary>표로 보기</summary><table><tbody>${AXES.map(([k, t]) => `<tr><th scope="row">${t}</th><td>${g.scores[k] == null ? '진단 전' : `<b>${esc(g.scores[k])}</b>점`}</td><td>${RULES[k]}</td></tr>`).join('')}</tbody></table></details></section>
+    <section>
+      ${st ? `<h3>지금은 ${STAGES[st.no - 1]} 단계입니다</h3><ol class="stage">${STAGES.map((t, i) => `<li class="${i + 1 === st.no ? 'on' : i + 1 < st.no ? 'past' : ''}" ${i + 1 === st.no ? 'aria-current="step"' : ''}>${t}</li>`).join('')}</ol><p>${esc(st.reason)}</p>` : ''}
+      <h3>종합 의견</h3><p>${esc(g.feedback)}</p>
+      ${empty === '없음' || g.strengths?.length || g.gaps?.length ? `<dl class="sg"><div><dt>강점</dt><dd>${names(g.strengths).map(esc).join(', ') || empty}</dd></div><div><dt>먼저 보완할 점</dt><dd>${names(g.gaps).map(esc).join(', ') || empty}</dd></div></dl>` : ''}
+    </section>
+  </div>
+  <h2 class="sub">지금 추천하는 활동</h2>
+  <p class="lead">하나를 고르면 학사일정에 맞춘 준비 계획을 세워 드립니다.</p>
+  ${items.length ? `<div class="recs" role="radiogroup" aria-label="추천 활동">${items.map((r, i) => { const a = r.activity || {}, on = r.activity_id === S.pick, u = web(a.source_url);
+    return `<article class="${on ? 'on' : ''}">
+      <label for="r-${i}"><input type="radio" name="pick" id="r-${i}" value="${esc(r.activity_id)}" ${on ? 'checked' : ''}${past(a) ? ' disabled' : ''}>
+        <span class="rk">${i + 1}순위 · ${esc(KIND[a.category] || a.category)}</span><b>${esc(a.title)}</b><span class="host">${esc(a.host)}</span></label>
+      <div class="due"><strong>${esc(due(a))}</strong><span>${a.deadline ? md(a.deadline) + ' 마감' : esc(a.when)}${a.open_date > today ? `<br>${md(a.open_date)} 신청 시작` : ''}</span></div>
+      ${a.target === 'freshman' && (r.path || []).length < 2 ? '' : `<ol class="chain" aria-label="추천 경로">${(r.path || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ol>`}
+      <ul>${(r.reasons || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="src">${past(a) ? '작년에 있었던 일이라 지금은 신청할 수 없습니다.' : u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${a.target === 'freshman' ? '공식 안내 보기' : '공식 공고 보기'}</a>${a.verified_at ? ` · ${esc(a.verified_at)} 확인` : ' · 미확인'}` : '예시 활동이라 공고 링크가 없습니다.'}</p>
+    </article>`; }).join('')}</div>` : '<p class="note">지금 지원할 수 있는 활동을 찾지 못했습니다. 전공이나 경험을 바꿔 다시 확인해 보세요.</p>'}
+  ${foot(['record', '이전'], items.length ? ['plan', '이 활동으로 일정 만들기'] : null)}`);
+}
+
+/* ---------- 4단계 ---------- */
+const chosen = () => (S.recs.find((r) => r.activity_id === S.pick) || S.recs[0]).activity;
+const gcal = (g, a) => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${g.no}단계 ${g.title} · ${a.title}`, dates: `${g.start.replace(/-/g, '')}/${plus(g.end, 1).replace(/-/g, '')}`, details: g.tasks.join('\n') });
+
+// 시험이나 공휴일로 끊긴 단계는 구간마다 따로 추가한다.
+const links = (g, a) => (g.segments?.length ? g.segments : [g]).map((x, i, all) => `<a href="${esc(web(x.google_url) || gcal({ ...g, start: x.start, end: x.end }, a))}" target="_blank" rel="noopener">Google 캘린더에 추가${all.length > 1 ? ` (${x.start === x.end ? '' : +x.start.slice(5, 7) + '/' + +x.start.slice(8) + '~'}${+x.end.slice(5, 7)}/${+x.end.slice(8)})` : ''}</a>`).join('');
+
+function months() {
+  const all = S.plan.stages.flatMap((g) => [g.start, g.end]).concat(chosen().deadline || [], S.plan.goal?.date || []).sort(), out = [];
+  for (let d = day(all[0].slice(0, 7) + '-01'), end = all.at(-1).slice(0, 7); iso(d).slice(0, 7) <= end; d.setMonth(d.getMonth() + 1)) out.push(iso(d).slice(0, 7));
+  return out;
+}
+function monthHtml(ym) {
+  const a = chosen(), first = day(ym + '-01'), n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), pad = first.getDay(), cells = [];
+  const off = (d) => S.plan.avoided.find((c) => d >= c.start && d <= c.end), at = (d) => (off(d) ? null : S.plan.stages.find((g) => d >= g.start && d <= g.end));
+  for (let i = 0; i < pad; i++) cells.push('<td></td>');
+  for (let i = 1; i <= n; i++) {
+    const d = `${ym}-${String(i).padStart(2, '0')}`, w = day(d).getDay(), o = off(d), g = at(d), prev = plus(d, -1), b = [];
+    const lead = i === 1 || w === 0;
+    if (o) b.push(`<span class="ev off" title="${esc(o.label)}">${lead || !off(prev) ? esc(o.label) : '&nbsp;'}</span>`);
+    if (g) b.push(`<span class="ev s${g.no}" title="${g.no}단계 ${esc(g.title)}">${lead || at(prev) !== g ? `${g.no}단계<em> ${esc(g.title)}</em>` : '&nbsp;'}</span>`);
+    (S.calendar || []).filter((c) => c.type === 'academic' && c.start === d).forEach((c) => b.push(`<span class="ev aca">${esc(c.label)}</span>`));
+    (S.plan.milestones || a.events || []).filter((e) => e.date === d && d !== a.deadline).forEach((e) => b.push(`<span class="ev key">${esc(e.label)}${e.estimated && !/예상/.test(e.label) ? '(예상)' : ''}</span>`));
+    if (d === a.deadline) b.push('<span class="ev end">마감</span>');
+    cells.push(`<td class="${d === today ? 'today' : ''} ${w === 0 ? 'sun' : ''}"><time datetime="${d}">${i}</time>${b.join('')}</td>`);
+  }
+  while (cells.length % 7) cells.push('<td></td>');
+  const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<tr>${cells.slice(i, i + 7).join('')}</tr>`);
+  return `<table class="cal"><caption class="sr">${ym} 일정</caption><thead><tr>${[...DAYS].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+function plan() {
+  const a = chosen(), p = S.plan, ms = months(); if (!ms.includes(S.month)) S.month = ms[0];
+  shell(3, `<div class="goal"><div><h2 tabindex="-1">${esc(a.title)} ${/준비$/.test(a.title) ? '' : '준비 '}계획</h2><p>${p.avoided.length ? `${p.avoided.length > 8 ? `시험과 공휴일 ${p.avoided.length}건은` : `${p.avoided.map((c) => esc(c.label)).join(', ')} 기간은`} 비워 두고 4단계로 나눴습니다.` : '준비 기간에 겹치는 시험이나 연휴가 없습니다.'}</p>${(p.notices || []).map((x) => `<p class="note">${esc(x)}</p>`).join('')}</div><strong>${esc(due(a))}<small>${a.deadline ? md(a.deadline) : esc(a.when)}</small></strong></div>
+  <div class="cal-wrap"><div class="cal-top"><h3 id="calTitle">${S.month.slice(0, 4)}년 ${+S.month.slice(5)}월</h3><div class="tabs">${ms.map((m) => `<button type="button" data-month="${m}" aria-pressed="${m === S.month}">${+m.slice(5)}월</button>`).join('')}</div></div>${monthHtml(S.month)}</div>
+  <h3 class="sub">단계별로 할 일</h3>
+  <ol class="road">${p.stages.map((g) => `<li><span class="no s${g.no}">${esc(g.no)}</span><h4>${esc(g.title)}</h4><p>${span(g.start, g.end)}</p><ul>${(g.tasks || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${g.segments?.length > 5 ? `<details><summary>나눠서 추가하기(${g.segments.length}번)</summary>${links(g, a)}</details>` : links(g, a)}</li>`).join('')}</ol>
+  <div class="export"><div><h3>전체 일정을 한 번에 옮기기</h3><p>일정 파일을 받은 뒤 Google 캘린더 설정의 '가져오기'에서 선택하면 네 단계${a.status === 'always' ? '가' : '와 마감일이'} 모두 들어갑니다.</p></div><button class="btn" type="button" data-do="ics">일정 파일 받기</button></div>
+  ${foot(['analysis', '다른 활동 고르기'], null)}`);
+}
+
+/* ---------- 이동과 상태 ---------- */
+async function compute(needPlan) {
+  const key = draftKey();
+  if (S.key !== key) {
+    const [g, r] = await Promise.all([API.diagnose(S.draft), API.recommend(S.draft, today)]);
+    S.diag = g; S.recs = r.items || []; S.key = key; S.plan = null;
+    if (!S.recs.some((x) => x.activity_id === S.pick)) S.pick = S.recs.find((x) => !past(x.activity || {}))?.activity_id || null;
+  }
+  if (needPlan && S.pick && !S.plan) { S.plan = await API.plan(S.draft, S.pick, today); S.month = null; }
+  remember();
+}
+let run = 0;
+async function route(focus = true) {
+  const id = ++run, h = location.hash.slice(1) || 'portal';
+  document.body.classList.toggle('at-portal', h === 'portal');
+  try {
+    if (h === 'portal' && !S.banner) { [S.banner, S.cert] = await Promise.all([API.banner(S.student, today), API.mileage?.(S.student).catch(() => null)]); S.answered = false; }
+    if (h === 'analysis' || h === 'plan') await compute(h === 'plan');
+    if (id !== run) return;
+    if (h === 'plan' && !S.plan) { location.hash = 'analysis'; return; }
+    const draw = () => { ({ portal, info, record, analysis, plan }[h] || portal)(); scrollTo(0, 0); };
+    if (S.expand && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) await document.startViewTransition(draw).updateCallbackDone; else draw();
+    S.expand = false;
+    if (focus && h !== 'portal') $('h2[tabindex]')?.focus({ preventScroll: true });
+  } catch (e) {
+    if (id !== run) return;
+    view.className = 'dash';
+    view.innerHTML = `<div class="d-body"><h2>화면을 불러오지 못했습니다</h2><p class="lead">${esc(e.message)}. 새로 고침해 주세요.</p><div class="foot"><button class="btn" type="button" data-do="retry">다시 시도</button></div></div>`;
+  }
+}
+const answer = (type) => { if (S.banner && !S.answered) { S.answered = true; API.event(S.banner.impression_id, type); } };
+function setStudent(id) {
+  S.student = S.students.find((s) => String(s.id) === String(id)) || S.students[0];
+  S.draft = structuredClone(S.student); S.draft.experiences ||= [];
+  S.banner = null; S.closed = false; S.pick = null; S.key = ''; S.plan = null; remember();
+}
+const redraw = (id) => { remember(); info(); $('#' + id)?.focus(); };
+
+document.addEventListener('click', async (e) => {
+  const mBtn = e.target.closest('[data-month]');
+  if (mBtn) { S.month = mBtn.dataset.month; const y = scrollY; plan(); scrollTo(0, y); $(`[data-month="${S.month}"]`).focus({ preventScroll: true }); return; }
+  const act = e.target.closest('[data-do]')?.dataset.do;
+  if (act === 'enter') { answer('click'); S.expand = true; location.hash = 'info'; }
+  if (act === 'dismiss') { answer('dismiss'); S.closed = true; portal(); $('.nudge-tab').focus(); }
+  if (act === 'reopen') { S.closed = false; portal(); $('.go').focus(); }
+  if (act === 'top') scrollTo({ top: 0, behavior: 'smooth' });
+  if (act === 'retry') route();
+  if (act === 'revert') { S.draft.major_id = S.student.major_id; S.draft.year = S.student.year; redraw('major'); }
+  if (act === 'nogpa') { S.draft.gpa = null; remember(); record(); $('#gpa').focus(); }
+  if (act === 'ics') {
+    const b = e.target.closest('button'); b.disabled = true;
+    try {
+      await saveFile('nudge-plan.ics', await API.ics(S.draft, S.pick, today)); $('#live').textContent = '일정 파일을 저장했습니다.';
+    } catch { b.textContent = '받지 못했습니다. 다시 시도'; } finally { b.disabled = false; }
+  }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'gpa') { S.draft.gpa = +e.target.value; $('#gpaOut').textContent = S.draft.gpa.toFixed(1); $('.gpa span').hidden = false; $('.undo')?.removeAttribute('hidden'); e.target.removeAttribute('aria-valuetext'); remember(); } });
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'who') { answer('dismiss'); setStudent(t.value); if (location.hash && location.hash !== '#portal') location.hash = 'portal'; else route(false); }
+  if (t.id === 'college') { S.draft.major_id = S.majors.find((m) => m.college === t.value).id; redraw('college'); }
+  if (t.id === 'major') { S.draft.major_id = t.value; redraw('major'); }
+  if (t.id === 'year') { S.draft.year = +t.value; redraw('year'); }
+  if (t.id.startsWith('x-')) { S.draft.experiences = EXPS.map(([k]) => k).filter((k) => $('#x-' + k).checked); remember(); }
+  if (t.name === 'pick') { S.pick = t.value; S.plan = null; remember(); $$('.recs article').forEach((a) => a.classList.toggle('on', $('input', a).checked)); }
+});
+const tip = (e) => {
+  const p = e.target.closest?.('.pt'), box = $('.tip'); if (!box) return;
+  box.hidden = !p; if (!p) return;
+  const r = $('.radar').getBoundingClientRect(), c = $('.dot', p).getBoundingClientRect();
+  box.textContent = p.dataset.tip; box.style.left = Math.max(90, Math.min(r.width - 90, c.left - r.left)) + 'px'; box.style.top = c.bottom - r.top + 8 + 'px';
+};
+document.addEventListener('pointerover', tip); document.addEventListener('pointerdown', tip);
+$('#reroll').addEventListener('click', () => { answer('dismiss'); S.banner = null; S.closed = false; route(false); });
+addEventListener('hashchange', () => route());
+// 배너를 보고도 누르지 않고 떠나면 규격대로 '무시'(보상 0)로 남긴다.
+addEventListener('pagehide', () => { if (document.body.classList.contains('at-portal')) answer('dismiss'); });
+
+(async () => {
+  try {
+    const live = await API.start();
+    [S.students, S.majors, S.calendar, today] = await Promise.all([API.students(), API.majors(), API.calendar(), API.today()]);
+    S.choice = (await API.majorChoice?.().catch(() => null)) || null; // 없으면 전공 배정 절차만 빠진다
+    $('#asof').textContent = `${today.slice(0, 4)}년 ${+today.slice(5, 7)}월 ${+today.slice(8)}일 기준`;
+    $('#demoText').textContent = live ? '실제 학교 포털이 아니며 학생은 모두 가상 인물입니다.' : '시연용 재현 화면입니다. 학생은 가상 인물이고 활동과 학사일정은 임시 예시입니다.';
+    let old = null; try { old = JSON.parse(sessionStorage.getItem('nudge')); } catch { /* 이전 상태 없이 시작 */ }
+    setStudent(old?.id);
+    if (old?.draft && old.id === S.student.id) { S.draft = old.draft; S.pick = old.pick; }
+    $('#who').innerHTML = S.students.map((s) => `<option value="${esc(s.id)}" ${s === S.student ? 'selected' : ''}>${esc(s.name)} · ${esc(major(s.major_id).name)} ${esc(grade(s))}</option>`).join('');
+    await route(false);
+  } catch (e) {
+    view.innerHTML = `<div class="d-body"><h2>화면을 시작하지 못했습니다</h2><p class="lead">${esc(e.message)}</p></div>`;
+  }
+})();
+}

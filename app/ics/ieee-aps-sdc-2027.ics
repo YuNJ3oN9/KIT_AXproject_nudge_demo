@@ -1,0 +1,102 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:2027 IEEE AP-S Student Design Contest 준비 계획
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:1단계 요강 확인과 팀 구성 · 2027 IEEE AP-S Student Desig
+ n Contest
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://ieeeaps.org/education/2027-
+ ieee-ap-s-student-design-contest
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:2단계 기획과 자료 준비 · 2027 IEEE AP-S Student Design Co
+ ntest
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://ieeeaps.org/e
+ ducation/2027-ieee-ap-s-student-design-contest
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:3단계 제작과 검증 · 2027 IEEE AP-S Student Design Contest
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://ieeeaps.org/education/202
+ 7-ieee-ap-s-student-design-contest
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:4단계 마무리와 제출 · 2027 IEEE AP-S Student Design Contes
+ t
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://ieeeaps.org/education/2027-ieee-ap-s-student-design-contes
+ t
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:예비 설계서 마감(GMT-10) · 2027 IEEE AP-S Student Design Co
+ ntest
+DESCRIPTION:https://ieeeaps.org/education/2027-ieee-ap-s-student-design-con
+ test
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:예비 설계서 마감(GMT-10) · 2027 IEEE AP-S Student Desig
+ n Contest
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:준결선 6팀 발표 · 2027 IEEE AP-S Student Design Contest
+DESCRIPTION:https://ieeeaps.org/education/2027-ieee-ap-s-student-design-con
+ test
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-m2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270524
+DTEND;VALUE=DATE:20270525
+SUMMARY:최종 자료 마감 · 2027 IEEE AP-S Student Design Contest
+DESCRIPTION:https://ieeeaps.org/education/2027-ieee-ap-s-student-design-con
+ test
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ieee-aps-sdc-2027-m3@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+SUMMARY:심포지엄 결선(교토) · 2027 IEEE AP-S Student Design Contes
+ t
+DESCRIPTION:https://ieeeaps.org/education/2027-ieee-ap-s-student-design-con
+ test
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

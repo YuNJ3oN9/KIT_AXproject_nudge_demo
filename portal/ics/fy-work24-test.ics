@@ -1,0 +1,58 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:고용24 직업심리검사 준비 계획
+BEGIN:VEVENT
+UID:demo-fy-work24-test-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:1단계 고르기 · 고용24 직업심리검사
+DESCRIPTION:내용을 훑어보고 하나 고르기\n언제 할지 시간 
+ 정하기\n공고: https://www.easylaw.go.kr/CSA/template/hwp/csm/1658/2-1
+ -1-10/parsed/content.view.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-work24-test-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:2단계 시작하기 · 고용24 직업심리검사
+DESCRIPTION:첫 부분 해 보기\n공고: https://www.easylaw.go.kr/CSA/te
+ mplate/hwp/csm/1658/2-1-1-10/parsed/content.view.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-work24-test-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:3단계 끝까지 하기 · 고용24 직업심리검사
+DESCRIPTION:남은 부분 마치기\n공고: https://www.easylaw.go.kr/CSA/
+ template/hwp/csm/1658/2-1-1-10/parsed/content.view.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-work24-test-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:4단계 정리 · 고용24 직업심리검사
+DESCRIPTION:결과와 느낀 점 적어 두기\n다음에 할 일 정하기
+ \n공고: https://www.easylaw.go.kr/CSA/template/hwp/csm/1658/2-1-1-10/par
+ sed/content.view.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-work24-test-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:준비 쉬는 기간 · 신정
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

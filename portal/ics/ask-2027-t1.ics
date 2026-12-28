@@ -1,0 +1,138 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:AI Co-Scientist Challenge Korea 2027 트랙1 준비 계획
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261231
+SUMMARY:1단계 요강 확인과 팀 구성 · AI Co-Scientist Challenge Ko
+ rea 2027 트랙1
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://aifactory.space/ko/competit
+ ions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:2단계 기획과 자료 준비 · AI Co-Scientist Challenge Korea 
+ 2027 트랙1
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://aifactory.spa
+ ce/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-s2-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:2단계 기획과 자료 준비 · AI Co-Scientist Challenge Korea 
+ 2027 트랙1
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://aifactory.spa
+ ce/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270106
+SUMMARY:3단계 제작과 검증 · AI Co-Scientist Challenge Korea 2027 
+ 트랙1
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://aifactory.space/ko/compet
+ itions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:4단계 마무리와 제출 · AI Co-Scientist Challenge Korea 2027
+  트랙1
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:준비 쉬는 기간 · 신정
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:참가 신청·연구계획서 마감 (18:00까지) · AI Co-Scient
+ ist Challenge Korea 2027 트랙1
+DESCRIPTION:https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:참가 신청·연구계획서 마감 (18:00까지) · AI Co-Sc
+ ientist Challenge Korea 2027 트랙1
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:본선 진출팀 발표 · AI Co-Scientist Challenge Korea 2027 트
+ 랙1
+DESCRIPTION:https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-m2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:본선 시작 · AI Co-Scientist Challenge Korea 2027 트랙1
+DESCRIPTION:https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-m3@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+SUMMARY:본선 제출 마감 · AI Co-Scientist Challenge Korea 2027 트랙
+ 1
+DESCRIPTION:https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-m4@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270329
+DTEND;VALUE=DATE:20270330
+SUMMARY:최종결과 발표 · AI Co-Scientist Challenge Korea 2027 트랙1
+DESCRIPTION:https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-ask-2027-t1-m5@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270409
+DTEND;VALUE=DATE:20270410
+SUMMARY:시상식(KINTEX) · AI Co-Scientist Challenge Korea 2027 트랙1
+DESCRIPTION:https://aifactory.space/ko/competitions/9332
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,115 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:미래내일 일경험: 아이쓰리시스템 온보딩 프로
+ 그램 개발 준비 계획
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:1단계 직무 파악 · 미래내일 일경험: 아이쓰리시스
+ 템 온보딩 프로그램 개발
+DESCRIPTION:지원 직무와 자격 요건 정리\n내 경험과 맞는 항
+ 목 표시하기\n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mod
+ e=view&articleNo=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:2단계 서류 준비 · 미래내일 일경험: 아이쓰리시스
+ 템 온보딩 프로그램 개발
+DESCRIPTION:경험을 직무 중심으로 정리\n자기소개서 초안 
+ 쓰기\n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=view&art
+ icleNo=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:3단계 첨삭과 보완 · 미래내일 일경험: 아이쓰리시
+ 스템 온보딩 프로그램 개발
+DESCRIPTION:취업 상담에서 첨삭받기\n부족한 증빙 서류 챙
+ 기기\n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=view&art
+ icleNo=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:4단계 지원과 면접 준비 · 미래내일 일경험: 아이
+ 쓰리시스템 온보딩 프로그램 개발
+DESCRIPTION:지원서 최종 확인과 제출\n예상 질문으로 면접 
+ 연습하기\n공고: https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=vi
+ ew&articleNo=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:준비 쉬는 기간 · 신정
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:모집 마감 · 미래내일 일경험: 아이쓰리시스템 온
+ 보딩 프로그램 개발
+DESCRIPTION:https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=view&articleN
+ o=585723
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:모집 마감 · 미래내일 일경험: 아이쓰리시스템 
+ 온보딩 프로그램 개발
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:선발 시작 · 미래내일 일경험: 아이쓰리시스템 온
+ 보딩 프로그램 개발
+DESCRIPTION:https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=view&articleN
+ o=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-m2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:일경험 시작 · 미래내일 일경험: 아이쓰리시스템 
+ 온보딩 프로그램 개발
+DESCRIPTION:https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=view&articleN
+ o=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-i3system-workexp-2027-m3@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270220
+SUMMARY:일경험 종료 · 미래내일 일경험: 아이쓰리시스템 
+ 온보딩 프로그램 개발
+DESCRIPTION:https://www.kumoh.ac.kr/ko/sub06_01_01_02.do?mode=view&articleN
+ o=585723
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

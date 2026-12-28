@@ -1,0 +1,142 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:2027 ASME/SME Student Manufacturing Design Competition 준비 
+ 계획
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270122
+SUMMARY:1단계 요강 확인과 팀 구성 · 2027 ASME/SME Student Manufa
+ cturing Design Competition
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://event.asme.org/Events/media
+ /library/resources/msec/MSEC-2027-Student-Manufacturing-Design-Competition
+ .pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270206
+SUMMARY:2단계 기획과 자료 준비 · 2027 ASME/SME Student Manufactur
+ ing Design Competition
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://event.asme.or
+ g/Events/media/library/resources/msec/MSEC-2027-Student-Manufacturing-Desi
+ gn-Competition.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-s2-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270213
+SUMMARY:2단계 기획과 자료 준비 · 2027 ASME/SME Student Manufactur
+ ing Design Competition
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://event.asme.or
+ g/Events/media/library/resources/msec/MSEC-2027-Student-Manufacturing-Desi
+ gn-Competition.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270301
+SUMMARY:3단계 제작과 검증 · 2027 ASME/SME Student Manufacturing Des
+ ign Competition
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://event.asme.org/Events/med
+ ia/library/resources/msec/MSEC-2027-Student-Manufacturing-Design-Competiti
+ on.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-s3-1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270307
+SUMMARY:3단계 제작과 검증 · 2027 ASME/SME Student Manufacturing Des
+ ign Competition
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://event.asme.org/Events/med
+ ia/library/resources/msec/MSEC-2027-Student-Manufacturing-Design-Competiti
+ on.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270315
+SUMMARY:4단계 마무리와 제출 · 2027 ASME/SME Student Manufacturing 
+ Design Competition
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://event.asme.org/Events/media/library/resources/msec/MSEC-20
+ 27-Student-Manufacturing-Design-Competition.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270210
+SUMMARY:준비 쉬는 기간 · 설 연휴(대체공휴일 포함)
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-off1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:준비 쉬는 기간 · 3·1절
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-m0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270316
+SUMMARY:이메일 접수 마감 · 2027 ASME/SME Student Manufacturing Desi
+ gn Competition
+DESCRIPTION:https://event.asme.org/Events/media/library/resources/msec/MSEC
+ -2027-Student-Manufacturing-Design-Competition.pdf
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:이메일 접수 마감 · 2027 ASME/SME Student Manufacturing 
+ Design Competition
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-m1@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:결선 통보 · 2027 ASME/SME Student Manufacturing Design Competi
+ tion
+DESCRIPTION:https://event.asme.org/Events/media/library/resources/msec/MSEC
+ -2027-Student-Manufacturing-Design-Competition.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-asme-msec-2027-m2@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270622
+DTEND;VALUE=DATE:20270623
+SUMMARY:결선 발표(미국 코밸리스) · 2027 ASME/SME Student Manufac
+ turing Design Competition
+DESCRIPTION:https://event.asme.org/Events/media/library/resources/msec/MSEC
+ -2027-Student-Manufacturing-Design-Competition.pdf
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

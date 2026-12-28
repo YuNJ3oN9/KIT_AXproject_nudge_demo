@@ -1,0 +1,58 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:K-MOOC 온라인 공개강좌 준비 계획
+BEGIN:VEVENT
+UID:demo-fy-kmooc-s1-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20270101
+SUMMARY:1단계 고르기 · K-MOOC 온라인 공개강좌
+DESCRIPTION:내용을 훑어보고 하나 고르기\n언제 할지 시간 
+ 정하기\n공고: https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotio
+ n/1308572_1118.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-kmooc-s2-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270106
+SUMMARY:2단계 시작하기 · K-MOOC 온라인 공개강좌
+DESCRIPTION:첫 부분 해 보기\n공고: https://www.bokjiro.go.kr/ssis-t
+ bu/cms/pc/news/promotion/1308572_1118.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-kmooc-s3-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270111
+SUMMARY:3단계 끝까지 하기 · K-MOOC 온라인 공개강좌
+DESCRIPTION:남은 부분 마치기\n공고: https://www.bokjiro.go.kr/ssis
+ -tbu/cms/pc/news/promotion/1308572_1118.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-kmooc-s4-0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270111
+DTEND;VALUE=DATE:20270112
+SUMMARY:4단계 정리 · K-MOOC 온라인 공개강좌
+DESCRIPTION:결과와 느낀 점 적어 두기\n다음에 할 일 정하기
+ \n공고: https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1308572
+ _1118.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-fy-kmooc-off0@nudge-ai.example
+DTSTAMP:20261228T104319Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:준비 쉬는 기간 · 신정
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
