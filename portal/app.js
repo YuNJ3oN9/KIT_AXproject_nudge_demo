@@ -63,34 +63,59 @@ function bannerHtml(b) {
 }
 
 const ic = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
-const PLUS = `<i class="more" aria-hidden="true">${ic('M12 7v10M7 12h10')}</i>`;
-const MENU = { 강의시간표: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4', 공결신청: 'M5 4h14v16H5zM9 9h6M9 13h4', 성적조회: 'M5 20V12M12 20V5M19 20v-9', 전자출결: 'M5 12l5 5 9-10', 클리커: 'M7 3h10v18H7zM10 8h4M10 12h4M10 16h4', '학생역량관리 시스템': 'M4 20h16M6 16l4-5 3 3 5-8M18 6h-4M18 6v4' };
-const QUICK = [['개설강좌안내', '<rect x="4" y="5" width="16" height="11" rx="1.500"/><path class="lt" d="M7 9h10v1.500H7zM7 12h6v1.500H7z"/><path d="M8 16h2l-2 5H6zM14 16h2l2 5h-2z"/>'], ['MyHome', '<path class="md" d="M3 12 12 4l9 8v8H3z"/><circle cx="16" cy="14" r="2.500"/><path d="M11.500 21q.5-4.500 4.500-4.500t4.500 4.500z"/>'], ['Q&amp;A', '<circle cx="10" cy="10" r="7"/><path class="md" d="M22 15a5.500 5.500 0 1 0-3 4.900l2.600.9-.7-2.600q1.100-1.500 1.100-3.200z"/>'], ['생활관안내', '<path class="md" d="M3 8h9v12H3z"/><path d="M11 4h10v16H11z"/><path class="lt" d="M14 8h1.600v2H14zM17 8h1.600v2H17zM14 13h1.600v2H14zM17 13h1.600v2H17z"/>']];
+const PLUS = `<i class="more" aria-hidden="true">${ic('M12 7v10M7 12h10')}</i>`, CLOSE = `<i class="more" aria-hidden="true">${ic('M8.500 8.500l7 7M15.500 8.500l-7 7')}</i>`;
+// 원킷 첫 화면의 바로가기, 빠른 메뉴, 카드. 모양만 재현하고 눌러도 움직이지 않는다.
+const MENU = [['강의시간표', 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'], ['공결신청', 'M5 4h14v16H5zM9 9h6M9 13h4'], ['성적조회', 'M5 20V12M12 20V5M19 20v-9'], ['전자출결', 'M5 12l5 5 9-10'], ['클리커', 'M12 20V6q-4-2.500-9-1.500V18q5-1 9 2zM12 6q4-2.500 9-1.500V11M18 13a4 4 0 1 0 .1 0M18 15v2.200l1.500 1'], ['학생역량관리 시스템', 'M19.500 9A9 9 0 1 1 14 4.200M15.500 11A5 5 0 1 1 12.500 8.200M11 13l6-6M17 7V4l3-2v3h3l-3 3h-3'], ['기초학력 증진', 'M12 21V10q-4-2-8-1.500V19q4-.5 8 2zM12 10q4-2 8-1.500V19q-4-.5-8 2M5 3h12l2.500 1.500L17 6H5z', 1], ['학교 AI', 'M20 11v9H4V4h10M7.500 16l3-8 3 8M8.500 13.500h4M16.500 9.500V16M19 2v5M16.500 4.500h5', 1], ['규정집', 'M13 4H4v13h12v-5M4 17v3h12v-3M7 8h5M7 12h3M12 13l1-3 7-7 2 2-7 7z']];
+const QUICK = [['개설강좌안내', '<rect x="3" y="4" width="18" height="12" rx="1.500" class="md"/><path d="M3 4h18v3H3zM10 13l.6-2.200L15 6.500l1.600 1.600-4.400 4.300zM8 16h2l-2.500 4H5.500zM11.200 16h1.600v4h-1.600zM14 16h2l2.500 4h-2z"/>'], ['생활관안내', '<path class="md" d="M4 20V9l5-5 5 5v11z"/><path d="M13 11h8v9h-8z"/><path class="lt" d="M7 10h4v1.500H7zM7 13.500h4V15H7z"/>'], ['전산장애<br>처리요청', '<rect class="md" x="5" y="5" width="16" height="13" rx="1.500"/><path d="M3 11a9 9 0 0 1 9 9h-2.200A6.800 6.800 0 0 0 3 13.200zM3 15a5 5 0 0 1 5 5H5.800A2.800 2.800 0 0 0 3 17.200z"/><circle cx="4" cy="19" r="1.300"/>'], ['전화번호안내', '<path class="md" d="M5 7l3-2 3 4-1.800 2q1.300 3 4.300 4.600l2-1.600 4 3-2 3q-3 1-7.500-2.500T4 10q0-2 1-3z"/><path d="M17 3h1.600v2.400H21V7h-2.400v2.400H17V7h-2.400V5.400H17z"/>'], ['인터넷<br>증명발급', '<path class="md" d="M3 9h18v8H3z"/><path d="M7 3h10v6H7zM7 14h10v7H7z"/>'], ['통학버스안내', '<rect class="md" x="4" y="3" width="16" height="17" rx="2"/><path d="M6 6h5.300v6H6zM12.700 6H18v6h-5.300zM6 20h3v2H6zM15 20h3v2h-3z"/><circle cx="7.500" cy="16" r="1.200"/><circle cx="16.500" cy="16" r="1.200"/>']];
+const PIE = 'M11 5a8 8 0 1 0 8 8h-8zM14.500 3v6.500H21A6.500 6.500 0 0 0 14.500 3z', PINK = '#e96a9d';
+const NOTE = 'M19 9V6q0-2-2-2H7Q5 4 5 6v12q0 2 2 2h5M8.500 8.500h7M8.500 12h4M13.500 20l.6-2.800 5-5 2.200 2.200-5 5z';
+const grid = (heads, rows) => `<div class="tb"><table><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows?.length ? rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}">조회된 내용이 없습니다.</td></tr>`}</tbody></table></div>`;
+const pill = (label, n) => `<p class="pill"><span>${label}</span><b>${n}</b></p>`;
+const sel = (label) => `<p class="sel">${label}${ic('M8 10.500l4 4 4-4')}</p>`;
+function timetable(on) {
+  // 과목은 모두 지어낸 예시다. [요일, 시작 교시, 길이, 이름, 색]
+  const c = on ? [['수', 2, 1, '예시 과목 1', '#f07b8d'], ['목', 2, 2, '예시 과목 1', '#f07b8d'], ['화', 3, 2, '예시 과목 2', '#6d9be3'], ['수', 3, 1, '예시 과목 2', '#6d9be3'], ['수', 5, 2, '예시 과목 3', '#48b7d3'], ['금', 6, 2, '예시 과목 4', '#8575d8']] : [];
+  const cell = (w, n) => { if (c.some((x) => x[0] === w && n > x[1] && n < x[1] + x[2])) return ''; const x = c.find((y) => y[0] === w && y[1] === n); return x ? `<td rowspan="${x[2]}" style="background:${x[4]}">${x[3]}</td>` : '<td></td>'; };
+  return `<div class="tb time"><table><thead><tr><th scope="col">교시</th>${[...'월화수목금'].map((w) => `<th scope="col">${w}</th>`).join('')}</tr></thead><tbody>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<tr><th scope="row">${n}</th>${[...'월화수목금'].map((w) => cell(w, n)).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
 
 function portal() {
-  const s = S.student, m = major(s.major_id), d = day(today), list = s.programs || [], dots = (x) => x.replace(/-/g, '.');
-  const news = ['예시 공지: 계절학기 수강 안내', '예시 공지: 도서관 이용 시간 변경', '예시 공지: 비교과 프로그램 참여자 모집', '예시 공지: 장학금 신청 안내', '예시 공지: 생활관 입사 신청'];
-  const box = (cls, color, icon, title, body) => `<section class="card stat ${cls}"><h2><i style="background:${color}">${ic(icon)}</i>${title}${PLUS}</h2>${body}</section>`;
+  const s = S.student, m = major(s.major_id), d = day(today), dots = (x) => x.replace(/-/g, '.'), before = entering(s), brand = !!$('#brand');
+  const ym = today.slice(0, 7), term = `${d.getFullYear()}년도 ${d.getMonth() > 1 && d.getMonth() < 8 ? 1 : 2}학기`;
+  const news = ['예시 공지: 연말 이벤트 안내', '예시 공지: 비교과 프로그램 참여자 모집', '예시 공지: 도서관 행사 안내', '예시 공지: 취업 행사 참여 안내', '예시 공지: 새해맞이 이벤트 안내'];
+  const month = S.calendar.filter((c) => c.start.slice(0, 7) <= ym && c.end.slice(0, 7) >= ym), sched = month.length ? month : S.calendar.filter((c) => c.end >= today).slice(0, 8);
+  const box = (color, icon, title, body, more = true) => `<section class="card stat"><h2><i style="background:${color}">${ic(icon)}</i><span>${title}</span>${more ? PLUS : ''}${CLOSE}</h2>${body}</section>`;
+  const right = `<p class="term">${term}</p>`;
   view.className = 'portal';
   view.innerHTML = `
-  <header class="p-head"><div class="p-util"><p>${['도움말', '통합게시판', '사용자문의 게시판', '한국어'].map((x) => `<span>${x}</span>`).join('')}</p></div>
-    <div class="p-in"><div class="p-brand">${$('#brand')?.innerHTML || ''}<h1>학생 포털 <small>시연용 구상 화면</small></h1><span class="p-search">${ic('M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13M15.500 15.500 20 20')}검색어를 입력하세요</span></div>
+  <header class="p-head"><div class="p-util"><p>${['도움말', '학교게시판', '공지사항', '포틀릿설정', '로그아웃'].map((x) => `<span>${x}</span>`).join('')}<span class="ext">연장</span><span>한국어 ${ic('M8 10.500l4 4 4-4')}</span></p></div>
+    <div class="p-in"><div class="p-brand">${$('#brand')?.innerHTML || ''}<h1>학생 포털 <small>시연용 구상 화면</small></h1><span class="p-search">${ic('M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13M15.500 15.500 20 20')}궁금한 사항을 검색해보세요</span></div>
     <div class="p-nav">${['홈페이지', '통합정보시스템', '웹메일', '학습관리시스템', '학생역량관리', '통합연구비관리', '도서관'].map((x) => `<span>${x}</span>`).join('')}</div></div></header>
   <div class="p-grid">
     <div class="p-side">${bannerHtml(S.banner)}</div>
     <div class="p-main">
-      <section class="me"><div class="me-card"><div class="me-top"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#e8e3ff"/><circle cx="30" cy="24" r="10" fill="#6b58c9"/><path d="M11 53q3-17 19-17t19 17q-8 7-19 7t-19-7z" fill="#6b58c9"/></svg>
-        <p>${esc(m.name)} ${esc(grade(s))}<b>${esc(s.name)}<em> 님</em></b><span>가상 학생 · 시연용 자료</span></p></div>
-        <dl><div><dt>누적 평점</dt><dd>${s.gpa == null ? '입학 전' : `<u>${esc(s.gpa)}</u><i>/4.5</i>`}</dd></div><div><dt>비교과 마일리지</dt><dd><u>${esc(s.mileage)}</u></dd></div><div><dt>공결신청현황<small>(신청/승인)</small></dt><dd>0/0</dd></div><div><dt>도서대출현황<small>(대출/연체)</small></dt><dd>0/0</dd></div></dl></div>
-        <div class="me-menu">${Object.entries(MENU).map(([k, p]) => `<span>${ic(p)}${k}</span>`).join('')}</div></section>
-      <section class="card news"><h2 class="drop" style="--c:#cf70e2"><i>${ic('M4 10v4h3l5 4V6L7 10zM15.500 9q2 3 0 6M18 7q3.500 5 0 10')}</i>공지사항</h2><div><p class="cats"><b>포털공지</b><span>학사</span><span>행사</span><span>일반</span></p><ul>${news.map((t, i) => `<li><span>${t}</span><time>${dots(plus(today, -i * 2 - 1))}</time></li>`).join('')}</ul></div>${PLUS}</section>
-      <section class="card sched"><h2 class="drop" style="--c:#3fb2c6"><i>${ic('M4 6h16v14H4zM4 10h16M9 3v4M15 3v4')}</i>일정</h2><p class="big">${String(d.getMonth() + 1).padStart(2, '0')}<small><span aria-hidden="true">‹</span>${d.getFullYear()}<span aria-hidden="true">›</span></small></p><ul>${S.calendar.filter((c) => c.end >= today).slice(0, 4).map((c) => `<li><time>${dots(c.start)}~${dots(c.end)}</time><span>${esc(c.label)}</span></li>`).join('') || '<li>예정된 일정이 없습니다.</li>'}</ul>${PLUS}</section>
+      <section class="me"><div class="me-card"><span class="my" aria-hidden="true">MY PAGE ${ic('M10 7l5 5-5 5')}</span>${brand ? '<span class="mark" aria-hidden="true">kit</span>' : ''}<div class="me-top">${brand ? '<span class="face" aria-hidden="true">kit</span>' : '<svg class="face" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="24" r="10" fill="#9fb4d3"/><path d="M11 53q3-17 19-17t19 17q-8 7-19 7t-19-7z" fill="#9fb4d3"/></svg>'}
+        <p>${esc(m.name)} ${esc(grade(s))}<b>${esc(s.name)}<em>님</em></b><span>가상 학생 · 시연용 자료</span></p></div>
+        <dl><div><dt>누적 평점</dt><dd>${s.gpa == null ? '입학 전' : `<u>${esc(s.gpa)}</u>/4.5`}</dd></div><div><dt>비교과 졸업자격인증</dt><dd><u>${esc(s.mileage)}</u></dd></div><div><dt>통합신청현황<small>(신청/진행)</small></dt><dd><u>0</u>/0</dd></div><div><dt>도서대출현황<small>(대출/연체)</small></dt><dd><u>0</u>/0</dd></div></dl></div>
+        <div class="me-menu" tabindex="0" role="group" aria-label="바로가기">${MENU.map(([k, p, on]) => `<span${on ? ' class="on"' : ''}>${ic(p)}<em>${k}</em></span>`).join('')}</div></section>
+      <section class="card news"><h2 class="drop" style="--c:#c57ad8"><i>${ic('M4 10v4h3l5 4V6L7 10zM15.500 9q2 3 0 6M18 7q3.500 5 0 10')}</i>공지사항</h2><div><p class="cats"><span>포털공지</span><span>학사</span><b>행사</b><span>일반</span></p><ul>${news.map((t, i) => `<li><i class="n" aria-label="새 글">N</i><span>${t}</span><time>${dots(plus(today, -(i >> 1) - 1))}</time></li>`).join('')}</ul></div>${PLUS}</section>
+      <section class="card sched"><h2 class="drop" style="--c:#43b0c5"><i>${ic('M4 5h16v15H4zM4 9.500h16M8 13h.1M12 13h.1M16 13h.1M8 16.500h.1M12 16.500h.1M16 16.500h.1')}</i>일정</h2><p class="big">${String(d.getMonth() + 1).padStart(2, '0')}<small>${ic('M14 7l-5 5 5 5')}${d.getFullYear()}${ic('M10 7l5 5-5 5')}</small></p><ul tabindex="0" aria-label="이달의 일정">${sched.map((c) => `<li><time>${dots(c.start)}~${dots(c.end)}</time><span>${esc(c.label)}</span></li>`).join('') || '<li>예정된 일정이 없습니다.</li>'}</ul>${PLUS}</section>
       <div class="stats">
-      ${box('', '#7ea4f4', 'M5 4h14v16H5zM8 9h8M8 13h5M13 17l5-5', '비교과 활동', `<p><span>비교과 마일리지</span><b>${esc(s.mileage)}점</b></p><ul>${list.slice(0, 4).map((p) => `<li><span>${esc(p.title)}</span><time>${esc(p.mileage)}</time></li>`).join('') || '<li>기록이 없습니다.</li>'}</ul>`)}
-      ${box('', '#7ea4f4', 'M12 4l2.400 5 5.600.6-4.200 3.800 1.200 5.600-5-2.900-5 2.900 1.200-5.600L4 9.600 9.600 9z', '인재인증 마일리지', S.cert ? `<p><span>누적 점수</span><b>${Number(S.cert.total).toLocaleString()}점</b></p><ul>${(S.cert.levels || []).map((x) => `<li><span>${x.no}단계 기준</span><time>${Number(x.threshold).toLocaleString()}</time></li>`).join('')}</ul>` : '<ul><li>기록이 없습니다.</li></ul>')}
-      ${box('', '#f0699b', 'M9 12a4 4 0 1 1 0-.1M13 7l6 0M13 12h6M7 17h12', '공결신청현황', '<ul><li>신청한 내역이 없습니다.</li></ul>')}</div>
+      ${box('#7b9eee', NOTE, '비교과 졸업자격인증', pill('비교과 마일리지', `${esc(s.mileage)}점`) + grid(['프로그램명', '누적 마일리지'], (s.programs || []).map((p) => [p.title, p.mileage])))}
+      ${box('#7b9eee', NOTE, '인재인증 마일리지', S.cert ? pill('누적 마일리지', `${Number(S.cert.total).toLocaleString()}점`) + grid(['인증 단계', '기준 마일리지'], (S.cert.levels || []).map((x) => [`${x.no}단계`, Number(x.threshold).toLocaleString()])) : grid(['유형구분', '누적 마일리지']))}
+      ${box(PINK, PIE, '공결신청현황', right + grid(['교과목명', '담당교수', '수업일', '교시', '공결구분', '상태']))}
+      ${box('#4bbcd8', 'M12 4a8 8 0 1 1-.1 0M12 8v4.500l3 1.500', '시간표', `<p class="mid">${term}</p>` + timetable(!before))}
+      ${box('#6cc29a', 'M6 8h12v12H6zM6 8V6q0-2 2-2h10M9.500 17l2.500-6 2.500 6M10.300 15h3.400', '성적조회', sel(term) + grid(['교과목명', '이수구분', '학점', '평가']))}
+      ${box(PINK, PIE, '통학버스예약내역', grid(['출발일', '출발시간', '출발지', '도착지']), false)}
+      ${box('#43b0cb', 'M19 11V6H5v13h7M5 10h14M9 4v4M15 4v4M14 19.500l.6-2.600 4.500-4.500 2 2-4.500 4.500z', '상담신청현황', grid(['상담일', '상담자명', '상담구분', '상담유형', '상태']))}
+      ${box(PINK, PIE, '휴/보강현황', right + grid(['교과목명', '휴강일', '보강일', '보강강의실']), false)}
+      ${box('#82abea', 'M12 19V6.500Q8.500 4.500 4 5v12.500q4.500-.5 8 1.500zM12 6.500Q15.500 4.500 20 5v5M14 19.500l.6-2.600 4.500-4.500 2 2-4.500 4.500z', '비교과신청현황', grid(['신청일', '운영조직', '프로그램명', '상태']))}
+      ${box(PINK, PIE, '장학신청현황', grid(['연도/학기', '신청일자', '장학명', '상태']), false)}
+      ${box('#7d6dd3', 'M6 5l12 13M18 5l-4 4.500M10.500 13L6 18M16 4q4 1 3.500 4.500L15 11', '식단안내', `<p class="menu-day">${ic('M14 7l-5 5 5 5')}<b>${dots(today).replace(/\./g, '. ')} (${DAYS[d.getDay()]})</b>${ic('M10 7l5 5-5 5')}</p>${sel('예시 식당')}<div class="meal"><b>분식</b><p>예시 메뉴 1<br>예시 메뉴 2</p></div><svg class="dish" viewBox="0 0 80 56" aria-hidden="true"><path d="M8 48h64M14 44q2-24 26-24t26 24zM40 20v-4M37 14a3 3 0 1 1 6 0M24 38q2-9 9-11M62 12q-4-6-8-2 0 4 8 8 8-4 8-8-4-4-8 2z"/></svg>`)}
+      ${box(PINK, PIE, '장학수혜현황', grid(['연도/학기', '장학명', '금액', '지급일자']), false)}</div>
     </div>
-    <div class="quick" aria-hidden="true"><b>QUICK<br>MENU</b>${QUICK.map(([t, p]) => `<span><svg viewBox="0 0 24 24">${p}</svg>${t}</span>`).join('')}</div></div>
+    <div class="quick" aria-hidden="true"><b>QUICK<br>MENU</b><i>${ic('M7 14l5-5 5 5')}</i>${QUICK.map(([t, p]) => `<span><svg viewBox="0 0 24 24">${p}</svg>${t}</span>`).join('')}<i>${ic('M7 10l5 5 5-5')}</i></div></div>
+  ${$('#brandFoot') ? `<footer class="p-foot">${$('#brandFoot').innerHTML}</footer>` : ''}
   <button class="top" type="button" data-do="top" aria-label="맨 위로">↑<span>TOP</span></button>`;
 }
 

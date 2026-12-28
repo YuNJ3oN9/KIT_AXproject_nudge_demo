@@ -80,10 +80,10 @@ const V = {
   chat() {
     const ai = st.room === 'ai', c = COURSES[st.room];
     const tile = (k, icon, name) => `<button class="room" data-room="${k}" aria-pressed="${String(st.room) === String(k)}">${icon}<span>${name}</span></button>`;
-    return head('2026년 겨울학기', { right: inert(I.find, '검색') }) + `<div class="rooms">${tile('ai', I.ai, '학교 AI')}${courses().map((n, i) => tile(i, I.tv, n)).join('')}</div>`
-      + (ai ? `<div class="bots">${inert(I.menu, '학교 AI 메뉴').replace('side r', 'side')}<button data-bots>${esc(st.bot)} ${line('<path d="M6 9l6 6 6-6"/>')}</button><button class="side" data-newtalk aria-label="새 채팅">${line('<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.500 3.500l2 2L12 14l-3 1 1-3z"/>')}</button></div>
+    return head('2026년 겨울학기', { right: inert(I.find, '검색') }) + `<div class="rooms">${tile('ai', I.ai, '금오 AI')}${courses().map((n, i) => tile(i, I.tv, n)).join('')}</div>`
+      + (ai ? `<div class="bots">${inert(I.menu, '금오 AI 메뉴').replace('side r', 'side')}<button data-bots>${esc(st.bot)} ${line('<path d="M6 9l6 6 6-6"/>')}</button><button class="side" data-newtalk aria-label="새 채팅">${line('<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.500 3.500l2 2L12 14l-3 1 1-3z"/>')}</button></div>
       <div id="talk" role="log">${talks()}</div>
-      <form id="talker"><input name="q" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="메시지를 입력하세요." aria-label="학교 AI에게 보낼 메시지"><button type="submit" aria-label="보내기">${I.send}</button></form>`
+      <form id="talker"><input name="q" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="메시지를 입력하세요." aria-label="금오 AI에게 보낼 메시지"><button type="submit" aria-label="보내기">${I.send}</button></form>`
         : `<button class="line" data-go="room-${st.room}">${I.face}<span>단체수강생방</span><small>${TODAY}</small></button><p class="info">${esc(c)}은 시연용으로 만든 가상 과목이고, 채팅 내용은 없습니다.</p>`);
   },
   room(k) {
@@ -212,7 +212,7 @@ function sample(q) {
 }
 function talks() {
   const log = st.talk, end = log[log.length - 1];
-  return '<p class="basis">예시 대화입니다. 실제 학교 AI와 연결되어 있지 않습니다.</p>' + (log.length ? '' : `<p class="hi">${I.ai}${esc(nick(st.me))} 님, 무엇을 도와드릴까요?</p>`)
+  return '<p class="basis">예시 대화입니다. 실제 금오 AI와 연결되어 있지 않습니다.</p>' + (log.length ? '' : `<p class="hi">${I.ai}${esc(nick(st.me))} 님, 무엇을 도와드릴까요?</p>`)
     + log.map((m) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : m.wait ? `<p class="wait">${I.ai}답변을 준비하고 있어요…</p>` : `<div class="said"><small>예시 답변</small><p>${esc(m.text)}</p>${m.lines ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${m.hand ? `<button class="hand" data-hand="${esc(m.hand)}">${I.biskit('#fff', '#cfe6ff')}<span>진로 AI 비서에게 이어서 묻기</span>${I.next}</button>` : ''}</div>`)).join('')
     + (end?.me || end?.wait ? '' : `<div class="chipsq">${SAMPLES.filter((x) => !log.some((m) => m.text === x)).map((x) => `<button data-talk="${esc(x)}">${esc(x)}</button>`).join('')}</div>`);
 }
