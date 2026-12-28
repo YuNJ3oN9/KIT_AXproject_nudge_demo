@@ -38,11 +38,12 @@ const MOCK = (() => {
     explore: '전공을 고르기 전에 내 관심 분야를 알아볼 수 있습니다.', basic: '입학 전에 기초를 다질 수 있습니다.'
   };
   function fresh(s, k) {
-    const order = Object.keys(FRESH);
-    return DATA.activities.filter((a) => a.target === 'freshman' && a.status !== 'past_example' && a.major_ids.includes(s.major_id) && aim(a).date > TODAY)
-      .sort((a, b) => !a.deadline - !b.deadline || order.indexOf(a.category) - order.indexOf(b.category)).slice(0, k)
+    // 서버의 추천 순서와 같게 둔다. 목록에 없는 활동은 뒤에 붙는다.
+    const order = ['fy-major-choice', 'chest-idea-2027', 'fy-scholar-2027', 'fy-work24-test', 'kriss-shortform-2027', 'jindo-aisong-2027', 'fy-kmooc', 'mpm-slogan-2026'], at = (a) => (order.indexOf(a.id) + 1 || 99);
+    return DATA.activities.filter((a) => (a.target === 'freshman' || a.first_year_pick) && a.status !== 'past_example' && a.major_ids.includes(s.major_id) && aim(a).date > TODAY)
+      .sort((a, b) => at(a) - at(b)).slice(0, k)
       .map((a) => ({ activity_id: a.id, activity: a, score: 0, path: [], reasons: [
-        FRESH[a.category], a.benefits.length ? `혜택: ${a.benefits.join(', ')}` : `대상: ${a.eligibility}`,
+        a.first_year_pick ? '1학년도 도전할 수 있는 공모전입니다.' : FRESH[a.category], a.benefits.length ? `혜택: ${a.benefits.join(', ')}` : `대상: ${a.eligibility}`,
         a.deadline ? `마감까지 ${gap(TODAY, a.deadline)}일 남았습니다.` : a.status === 'always' ? '마감이 없어 언제나 할 수 있습니다.' : `신청 시기는 ${a.when}입니다.`
       ] }));
   }
@@ -73,7 +74,8 @@ const MOCK = (() => {
   }
 
   function push(s) {
-    const r = recommend(s, 1)[0];
+    // 신입생에게는 입학 전에 마감되는 일을 먼저 알린다.
+    const r = major(s).undecided ? recommend(s, 12).find((x) => x.activity.category === 'entrance') : recommend(s, 1)[0];
     if (!r) return null;
     if (!r.activity.deadline) return { ...r, send: false, activity: null, timing_reason: '지금 마감이 가까운 활동이 없습니다.' };
     const left = gap(TODAY, r.activity.deadline);

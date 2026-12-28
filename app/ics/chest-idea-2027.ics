@@ -1,0 +1,71 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:사랑의열매 배분사업 아이디어 공모전 준비 계
+ 획
+BEGIN:VEVENT
+UID:demo-chest-idea-2027-s1-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270105
+SUMMARY:1단계 요강 확인과 팀 구성 · 사랑의열매 배분사업
+  아이디어 공모전
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://www.chest-contest.co.kr/inf
+ o.asp
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-chest-idea-2027-s2-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270109
+SUMMARY:2단계 기획과 자료 준비 · 사랑의열매 배분사업 아
+ 이디어 공모전
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://www.chest-con
+ test.co.kr/info.asp
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-chest-idea-2027-s3-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270114
+SUMMARY:3단계 제작과 검증 · 사랑의열매 배분사업 아이디
+ 어 공모전
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.chest-contest.co.kr/i
+ nfo.asp
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-chest-idea-2027-s4-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:4단계 마무리와 제출 · 사랑의열매 배분사업 아이
+ 디어 공모전
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://www.chest-contest.co.kr/info.asp
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-chest-idea-2027-m0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:접수 마감 · 사랑의열매 배분사업 아이디어 공모
+ 전
+DESCRIPTION:https://www.chest-contest.co.kr/info.asp
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:접수 마감 · 사랑의열매 배분사업 아이디어 공
+ 모전
+END:VALARM
+END:VEVENT
+END:VCALENDAR

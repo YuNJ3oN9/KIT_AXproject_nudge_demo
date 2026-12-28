@@ -39,7 +39,9 @@ const rec = (id) => st.recs.find((r) => r.activity.id === id) || (st.push?.activ
   || [st.extra, ...DATA.activities].filter((a) => a?.id === id && (aim(a).date || a.status === 'past_example')).map((activity) => ({ activity, reasons: like(activity).map((x) => `관심 분야인 ${josa(DATA.labels['skill:' + x], '과', '와')} 이어집니다.`), path: [] }))[0];
 const like = (a) => a.skills.filter((x) => (st.me.interests || []).includes(x));
 const past = (a) => a.status === 'past_example';
-const left = (a) => (a.deadline ? dd(a.deadline) : past(a) ? '작년 사례' : a.status === 'always' ? '언제나 가능' : `${a.category === 'major' ? '신청' : '대회'}${aim(a).estimated ? '(예상)' : ''} ${dd(aim(a).date)}`);
+const yearOf = (a) => a.school_year || +(String(a.when).match(/20\d\d/) || [0])[0];
+const byYear = (list) => [...new Set(list.map(yearOf))].sort((a, b) => b - a).map((y) => [y, list.filter((a) => yearOf(a) === y)]);
+const left = (a) => (past(a) ? `${yearOf(a)}년 사례` : a.deadline ? dd(a.deadline) : a.status === 'always' ? '언제나 가능' : `${a.category === 'major' ? '신청' : '대회'}${aim(a).estimated ? '(예상)' : ''} ${dd(aim(a).date)}`);
 const when = (a) => (a.status === 'always' ? null : aim(a).date);
 const ahead = (s) => DATA.activities.filter((a) => a.category === 'contest' && a.target !== 'freshman' && !a.deadline && aim(a).date && a.major_ids.includes(s.major_id)).sort((a, b) => like(b).length - like(a).length || (aim(a).date < aim(b).date ? -1 : 1));
 const unit = () => DATA.majors.find((m) => m.id === st.me.major_id);
@@ -102,7 +104,8 @@ const V = {
     const saved = mine && rec(mine), max = m.levels[m.levels.length - 1].threshold, pos = (v) => Math.min(100, v / max * 100);
     const kinds = Object.keys(KINDS).filter((k) => st.recs.some((x) => x.activity.category === k));
     if (st.filter !== 'all' && !kinds.includes(st.filter)) st.filter = 'all';
-    const list = st.recs.filter((x) => (st.filter === 'all' ? x.activity.id !== r?.activity.id : x.activity.category === st.filter));
+    const first = u ? DATA.activities.filter((a) => ASK.anyone(a) && a.id !== r?.activity.id).sort((a, b) => (a.deadline < b.deadline ? -1 : 1)) : [];
+    const list = st.recs.filter((x) => (st.filter === 'all' ? x.activity.id !== r?.activity.id && !first.some((a) => a.id === x.activity.id) : x.activity.category === st.filter));
     const entry = !u && DATA.activities.map((a) => ({ activity: a })).find((x) => x.activity.field === '마일리지' && x.activity.deadline >= TODAY);
     let html = head('비스킷', { right: bell });
     html += `<section class="askbox"><button data-go="ask">${I.biskit('#fff', '#cfe6ff')}<span><b>진로 AI 비서</b>공모전, 마감, 전공을 물어보세요</span>${I.next}</button></section>`;
@@ -131,12 +134,13 @@ const V = {
       <p class="fine">${s.enroll_date > TODAY ? '입학한 뒤 활동하면 쌓입니다. 단계 기준은 실제 기준입니다.' : '점수는 시연용 가상 값이고, 단계 기준은 실제 기준입니다.'}</p></div></section>`;
     const early = ahead(s).slice(0, 2);
     if (early.length) html += `<section class="sec"><small>신청 공지 전이라도 준비는 시작할 수 있어요</small><header><h2>미리 준비할 대회</h2></header><div class="card" style="padding:11px 20px">${early.map((a) => `<button class="row" data-go="plan-${esc(a.id)}">${dateBox(aim(a).date)}<div><strong>${esc(a.title)}</strong><small>${left(a)} · 시험 기간을 비운 계획 보기</small></div></button>`).join('')}</div></section>`;
+    if (first.length) html += `<section class="sec"><small>전공을 정하기 전, 입학 전에도 신청할 수 있어요</small><header><h2>1학년도 도전할 수 있는 공모전</h2></header><div class="card" style="padding:11px 20px">${first.map((a) => `<button class="row" data-go="act-${esc(a.id)}">${dateBox(a.deadline, gap(TODAY, a.deadline) <= 7)}<div><strong>${esc(a.title)}</strong><small>${left(a)} · 누구나</small></div></button>`).join('')}</div></section>`;
     html += `<section class="sec"><small>${u ? '입학 전에도 할 수 있는 것부터 모았어요' : '마감이 남은 활동만 모았어요'}</small><header><h2>추천 목록</h2></header>
       <div class="filter">${['all', ...kinds].map((k) => `<button data-filter="${k}" aria-pressed="${st.filter === k}">${k === 'all' ? '전체' : KINDS[k]}</button>`).join('')}</div>
       <div class="card" style="padding:11px 20px">${list.map((x) => `<button class="row" data-go="act-${esc(x.activity.id)}">${dateBox(when(x.activity), x.activity.deadline && gap(TODAY, x.activity.deadline) <= 7)}<div><strong>${esc(x.activity.title)}</strong><small>${esc(KINDS[x.activity.category] || x.activity.category)} · ${left(x.activity)}</small></div></button>`).join('') || '<p class="empty">해당하는 활동이 없습니다.</p>'}</div>
       <p class="fine">${source()}</p></section>`;
     const old = u ? DATA.activities.filter((a) => past(a) && a.major_ids.includes(s.major_id)) : [];
-    if (old.length) html += `<section class="sec"><small>2027년 일정은 아직 공지되지 않았어요</small><header><h2>작년 신입생 활동</h2></header><details class="card" style="padding:14px 20px"><summary>작년 사례 ${old.length}건 보기</summary>${old.map((a) => `<button class="row" data-go="act-${esc(a.id)}"><div><strong>${esc(a.title)}</strong><small>작년 사례 · ${esc(a.when)}</small></div></button>`).join('')}</details></section>`;
+    if (old.length) html += `<section class="sec"><small>2027년 일정은 아직 공지되지 않았어요</small><header><h2>지난 신입생 활동</h2></header>${byYear(old).map(([y, l]) => `<details class="card" style="padding:14px 20px;margin-bottom:10px"><summary>${y}학년도 활동 ${l.length}건 보기</summary>${l.map((a) => `<button class="row" data-go="act-${esc(a.id)}"><div><strong>${esc(a.title)}</strong><small>${left(a)} · ${esc(a.when)}</small></div></button>`).join('')}</details>`).join('')}</section>`;
     return html;
   },
   ask() {
@@ -147,14 +151,15 @@ const V = {
     const r = rec(id), a = r?.activity;
     if (!a) return head('활동', { back: 1 }) + '<p class="empty">추천 목록에 없는 활동입니다.</p>';
     const safe = /^https?:\/\//.test(a.source_url || '');
-    const rows = [['주최', a.host], past(a) ? ['작년 시기', a.when] : a.status === 'always' ? ['시기', '언제나 가능'] : ['마감', a.deadline ? `${span(a.deadline, a.deadline)}${a.deadline_time ? ' ' + a.deadline_time : ''}` : '신청 기간 미공지'], !a.deadline && !past(a) && a.status !== 'always' && [aim(a).label + (aim(a).estimated ? '(예상)' : ''), span(aim(a).date, aim(a).date)], a.open_date > TODAY && ['접수 시작', span(a.open_date, a.open_date)], ['자격', a.eligibility], a.benefits?.length && ['혜택', a.benefits.join(', ')], a.note && ['참고', a.note]].filter(Boolean);
+    const rows = [['주최', a.host], past(a) ? [`${yearOf(a)}년 시기`, a.when] : a.status === 'always' ? ['시기', '언제나 가능'] : ['마감', a.deadline ? `${span(a.deadline, a.deadline)}${a.deadline_time ? ' ' + a.deadline_time : ''}` : '신청 기간 미공지'], !a.deadline && !past(a) && a.status !== 'always' && [aim(a).label + (aim(a).estimated ? '(예상)' : ''), span(aim(a).date, aim(a).date)], a.open_date > TODAY && ['접수 시작', span(a.open_date, a.open_date)], ['자격', a.eligibility], a.benefits?.length && ['혜택', a.benefits.join(', ')], a.note && ['참고', a.note]].filter(Boolean);
     return head('활동 정보', { back: 1 }) + `<div class="pad"><div class="tags"><span class="chip">${esc(KINDS[a.category] || a.category)}</span><span class="dday">${left(a)}</span></div><h2>${esc(a.title)}</h2>
       ${r.reasons?.length ? `<h3>추천하는 이유</h3><ul class="why" style="margin:0">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${r.path?.length > 1 ? `<h3>내 전공에서 이어지는 길</h3><ol class="path">${r.path.map((x) => `<li${x === a.title ? ' class="here"' : ''}>${esc(x)}</li>`).join('')}</ol>` : ''}
-      <h3>${past(a) ? '작년 정보' : '모집 정보'}</h3><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <h3>${past(a) ? `${yearOf(a)}년 정보` : '모집 정보'}</h3><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       ${safe ? `<p style="margin-top:14px;font-size:14px"><a href="${esc(a.source_url)}" target="_blank" rel="noopener">공고 원문 열기</a></p>` : ''}
+      ${ASK.closed(a) ? '<p class="note" style="margin-top:16px">대학생 대상이고 이번 접수는 입학 전에 끝납니다. 입학한 뒤 다음 공고를 확인해 주세요.</p>' : ''}
       ${a.verified_at ? `<p class="fine">${md(a.verified_at)}에 확인한 내용입니다.</p>` : ''}</div>
-      ${past(a) ? '' : `<div class="foot"><button class="btn" data-go="plan-${esc(a.id)}">4단계 계획 보기</button></div>`}`;
+      ${past(a) || ASK.closed(a) ? '' : `<div class="foot"><button class="btn" data-go="plan-${esc(a.id)}">4단계 계획 보기</button></div>`}`;
   },
   plan(id) {
     const a = rec(id)?.activity, p = st.plans[id];
@@ -187,7 +192,7 @@ const V = {
 function bubbles() {
   const log = st.chat;
   return `<p class="basis">학교 자료와 추천 결과에서 찾아 답합니다.</p>` + log.map((m, i) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : `<div class="bot"><p>${esc(m.text)}</p>${m.lines?.length ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(m.more || []).map((x) => `<p class="fine">${esc(x)}</p>`).join('')}
-      ${(m.cards || []).map((c) => { const a = rec(c.id)?.activity; return a ? `<button class="row" data-go="${c.plan ? `plan-${esc(a.id)}` : `act-${esc(a.id)}`}">${dateBox(when(a))}<div><strong>${esc(a.title)}</strong><small>${esc(c.sub)}${c.plan ? ' · 계획 보기' : ''}</small></div></button>` : ''; }).join('')}</div>
+      ${(m.cards || []).map((c) => { const a = rec(c.id)?.activity; return a ? `<button class="row" data-go="${c.plan ? `plan-${esc(a.id)}` : `act-${esc(a.id)}`}">${past(a) ? `<div class="date any"><b>${yearOf(a)}</b></div>` : dateBox(when(a))}<div><strong>${esc(a.title)}</strong><small>${esc(c.sub)}${c.plan ? ' · 계획 보기' : ''}</small></div></button>` : ''; }).join('')}</div>
       ${i === log.length - 1 && m.chips?.length ? `<div class="chipsq">${m.chips.map((c) => `<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}`)).join('');
 }
 async function ask(q) {

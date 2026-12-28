@@ -14,14 +14,23 @@ const ASK = (() => {
   const OUT = '저는 진로와 활동만 도와드릴 수 있어요. 공모전, 마감, 학사일정, 전공이 궁금하면 물어봐 주세요.';
 
   const range = (a, b) => (a === b ? `${md(a)}(${wd(a)})` : `${md(a)}(${wd(a)})~${md(b)}(${wd(b)})`);
+  const FIT = {
+    mechanical: ['ksae-baja-2027', 'ksae-formula-2027', 'asme-msec-2027'], 'mech-system': ['ksae-baja-2027', 'ksae-formula-2027', 'asme-msec-2027'],
+    electronics: ['ksae-emobility-2027', 'deepx-npu-2027', 'ieee-cas-sdc-2027'], 'semiconductor-system': ['ieee-cas-sdc-2027', 'ask-2027-t1'],
+    software: ['hmg-autonomous-2027', 'deepx-npu-2027'], computer: ['hmg-autonomous-2027', 'deepx-npu-2027'],
+    industrial: ['asme-msec-2027', 'ask-2027-t1', 'ey-ja-bizplan-2027'], 'math-bigdata': ['deepx-npu-2027', 'ask-2027-t1'],
+    biomedical: ['deepx-npu-2027'], materials: ['ask-2027-t1'], polymer: ['ask-2027-t1']
+  };
+  const anyone = (a) => a.category === 'contest' && a.status === 'open' && a.deadline >= TODAY && (a.first_year_pick || /누구나/.test(a.eligibility));
+  const closed = (a) => !!unit()?.undecided && a.category === 'contest' && !anyone(a) && !!a.deadline && a.deadline <= st.me.enroll_date;
   const items = () => st.recs.map((r) => r.activity);
   const known = () => {
     const list = [...items(), ...ahead(st.me)], has = new Set(list.map((a) => a.id)), u = unit()?.undecided;
-    return [...list, ...DATA.activities.filter((a) => !has.has(a.id) && !past(a) && (a.status === 'always' || (a.target === 'freshman') === !!u && a.major_ids.includes(st.me.major_id)) && aim(a).date && aim(a).date >= TODAY)];
+    return [...list, ...DATA.activities.filter((a) => !has.has(a.id) && !past(a) && (a.status === 'always' || (anyone(a) && (!!u || a.target !== 'freshman')) || (a.target === 'freshman') === !!u && a.major_ids.includes(st.me.major_id)) && aim(a).date && aim(a).date >= TODAY)];
   };
   const words = (t) => t.toLowerCase().split(/[^0-9a-z가-힣]+/).filter((w) => w.length > 2 && !/^\d+$/.test(w));
   const COMMON = new Set(['2027년', '2026년', '대학생', '공모전', '경진대회', '프로그램', 'design', 'student', 'korea', 'challenge', 'contest', 'competition', '국가장학금', 'idec', 'ieee', '실시간', '온라인', '시스템', '설계의', '디지털', '반도체', '임베디드', '취업전략', '인공지능', '학부생', '현장실습', '겨울계절', '일경험', '미래내일', '자율주행', '원서접수', '전공배정']);
-  const ALIAS = [[/바하/g, 'baja'], [/포뮬러/g, 'formula']];
+  const ALIAS = [[/바하/g, 'baja'], [/포뮬러/g, 'formula'], [/사랑의 열매/g, '사랑의열매'], [/진도(?=\s*(군|공모|축제|노래|바닷길|신비))|(ai )?노래(?=.*공모)/g, '진도신비의바닷길축제'], [/슬로건|문구(?=.*공모)|국민 ?추천/g, '국민추천제']];
   function named(q, list) {
     const low = ALIAS.reduce((t, [a, b]) => t.replace(a, b), q.toLowerCase()), mine = words(q);
     const score = (a) => words(a.title).filter((w) => !COMMON.has(w) && (low.includes(w) || mine.some((m) => m.length > 3 && w.includes(m) && !COMMON.has(m)))).length;
@@ -68,7 +77,7 @@ const ASK = (() => {
       if (!lines.length) say.push(`${m.name}의 ${work ? '진로' : '과목'} 정보는 아직 확인한 자료가 없어요. 학과 홈페이지를 봐 주세요.`);
       else if (m.curriculum_label && courses.length && !work) say.push(`기준: 학과 교육과정(${m.curriculum_label})`);
     }
-    return { text: say.shift(), lines, more: say, chips: [!work && careers.length && `${m.name} 진로는 뭐야?`, work && courses.length && `${josa(m.name, '은', '는')} 뭐 배워?`].filter(Boolean) };
+    return { text: say.shift(), lines, more: say, chips: [unit()?.undecided && choices().includes(m) && `${m.name} 대회 알려줘`, !work && careers.length && `${m.name} 진로는 뭐야?`, work && courses.length && `${josa(m.name, '은', '는')} 뭐 배워?`].filter(Boolean) };
   }
 
   const compare = (list) => ({
@@ -78,6 +87,8 @@ const ASK = (() => {
   });
 
   async function planFor(a) {
+    if (closed(a)) return { text: `'${a.title}' 활동은 대학생 대상이고 접수가 입학 전에 끝나서 계획을 만들지 않았어요. 입학한 뒤 다음 공고를 확인해 보세요.`, chips: ['입학 전에 할 수 있는 공모전 있어?'] };
+    if (past(a)) return { text: `'${a.title}' 활동은 ${yearOf(a)}년 사례라 아직 계획을 만들 수 없어요. 2027년 공지가 나오면 다시 물어봐 주세요.` };
     const p = st.plans[a.id] || (st.plans[a.id] = await API.plan(st.me, a));
     if (!p?.stages) return { text: `'${a.title}' 활동은 아직 계획을 만들 수 없어요.` };
     const goal = p.goal || aim(a), ex = p.avoided.filter((c) => c.type === 'exam' && !p.stages.some((g) => g.start >= c.start && g.end <= c.end));
@@ -112,6 +123,44 @@ const ASK = (() => {
     };
   }
 
+  function freshContest(when, topic) {
+    const s = st.me, fits = (a) => !topic || topic[0].test(a.title) || a.skills.some((x) => topic[1].includes(x.replace('skill:', '')));
+    const open = DATA.activities.filter((a) => anyone(a) && fits(a) && (!when || (a.deadline >= when[1] && a.deadline <= when[2])));
+    const last = when || topic ? [] : DATA.activities.filter((a) => past(a) && /공모전/.test(a.title) && a.major_ids.includes(s.major_id));
+    const later = when ? [] : DATA.activities.filter((a) => a.category === 'contest' && !past(a) && !anyone(a) && fits(a) && aim(a).date > s.enroll_date).sort((a, b) => (aim(a).date < aim(b).date ? -1 : 1));
+    const kind = topic ? `${topic[2]} 공모전` : '공모전';
+    return {
+      text: open.length ? `1학년도 도전할 수 있는 ${kind}${when ? ` 가운데 ${when[0]}에 마감되는 것` : ''}이에요. 입학 전에도 신청할 수 있어요.` : `입학 전에 신청할 수 있는 ${kind}${when ? ` 가운데 ${when[0]}에 마감되는 것은 없어요` : '은 아직 없어요'}.`,
+      lines: [
+        last.length && `1학년 대상 공모전은 ${byYear(last).map(([y, l]) => `${y}년에 ${l.length}개`).join(', ')} 있었어요. 2027년 일정은 아직 공지되지 않았어요.`,
+        later.length && `재학생 대회${topic ? `(${later.slice(0, 3).map((a) => a.title).join(', ')})` : ''}는 입학한 뒤 자격을 확인하고 도전할 수 있어요.`,
+        !when && '관심 있는 전공이 있나요? 고르면 입학 후 도전할 대회를 알려 드릴게요.'
+      ].filter(Boolean),
+      pick: !when, cards: [...open.sort((a, b) => (a.deadline < b.deadline ? -1 : 1)).slice(0, 4).map((a) => ({ ...card(a), sub: `${card(a).sub} · 누구나` })), ...byYear(last).flatMap(([, l]) => l).slice(0, open.length > 2 ? 2 : 4).map(card)],
+      chips: when ? ['다른 공모전도 알려줘'] : choices().map((m) => `${m.name} 대회 알려줘`)
+    };
+  }
+  const olds = () => DATA.activities.filter((a) => past(a) && a.major_ids.includes(st.me.major_id));
+  function lastYears(q) {
+    const said = +(q.match(/20\d\d|(?:^|\D)(2[56])(?=학번|학년도|년)/) || []).slice(0, 2).filter(Boolean).pop()?.replace(/\D/g, '') || (/재작년/.test(q) ? 2025 : /작년/.test(q) ? 2026 : 0), y = said && said < 100 ? 2000 + said : said;
+    const all = byYear(olds()), hit = y ? all.filter(([x]) => x === y) : all;
+    if (!hit.length) return { text: `${y}년 신입생 활동은 모아 둔 자료에 없어요.`, chips: all.map(([x]) => `${x}년 신입생 활동 알려줘`) };
+    return { text: '지난 신입생 활동이에요. 2027년 일정은 아직 공지되지 않았어요.', lines: hit.map(([x, l]) => `${x}년 사례: ${l.map((a) => a.title.replace(/^20\d\d(학년도)? /, '')).join(', ')}`), more: ['자세한 내용은 비스킷 탭 맨 아래의 지난 신입생 활동에 있어요.'], chips: ['지금 할 수 있는 거 추천해줘'] };
+  }
+  const choices = () => unit().selectable_major_ids.map((x) => DATA.majors.find((y) => y.id === x)).filter(Boolean);
+  function majorContest(m) {
+    if (!choices().includes(m)) return { text: `${josa(m.name, '은', '는')} ${unit().name}에서 고를 수 있는 전공이 아니에요. 고를 수 있는 전공에서 골라 주세요.`, pick: true, chips: choices().map((x) => `${x.name} 대회 알려줘`) };
+    const list = (FIT[m.id] || []).map((x) => DATA.activities.find((a) => a.id === x)).filter(Boolean), start = st.me.enroll_date;
+    const later = list.filter((a) => aim(a).date > start), now = list.filter((a) => a.deadline && a.deadline <= start), about = [`${josa(m.name, '은', '는')} 뭐 배워?`, '다른 공모전도 알려줘'];
+    if (!list.length) return { text: `${josa(m.name, '과', '와')} 바로 이어지는 대회는 아직 모아 둔 자료에 없어요. 전공과 상관없이 누구나 참가하는 공모전부터 도전해 보세요.`, cards: DATA.activities.filter(anyone).slice(0, 3).map(card), chips: about };
+    return {
+      text: later.length ? `${m.name}에 관심 있다면 입학한 뒤 이런 대회에 도전할 수 있어요.` : `${josa(m.name, '과', '와')} 이어지는 대학생 대회예요. 입학한 뒤 다음 공고를 확인해 보세요.`,
+      lines: [now.length && `${later.length ? `${now.map((a) => a.title).join(', ')}도 이어지지만, ` : ''}이번 접수는 입학 전에 끝나서 신청할 수 없고 다음 대회 일정은 아직 몰라요.`, '참가 자격은 공고에서 꼭 확인해 주세요.'].filter(Boolean),
+      more: ['대회 분야와 전공 과목을 보고 연결한 예시예요.'],
+      cards: later.length ? later.map((a) => ({ ...card(a), sub: `${card(a).sub} · 입학 후 자격 확인` })) : now.map((a) => ({ ...card(a), sub: `대학생 대상 · 이번 접수 ${md(a.deadline)} 마감` })), chips: about
+    };
+  }
+
   const before = (log) => [...log].reverse().find((m) => m.cards?.length)?.cards.map((c) => rec(c.id)?.activity).filter(Boolean) || [];
 
   async function answer(q, log) {
@@ -125,7 +174,8 @@ const ASK = (() => {
     if (/(뭘|뭐|무엇|무슨).*(할 수 있|물어|도와)|도움말|사용법|누구(야|세요|니)/.test(q) && !kind) return { text: '학교 자료와 추천 결과에서 찾아 답하는 진로 AI 비서예요. 공모전과 활동 추천, 마감, 학사일정, 전공 정보, 준비 계획을 물어볼 수 있어요.', chips: starters() };
 
     const other = !a && named(q, DATA.activities.filter((x) => !past(x)));
-    if (other) return { text: `'${other.title}' 활동은 ${other.target === 'freshman' ? '신입생 대상이라' : u ? '재학생 대상이라' : '전공이 맞지 않아'} ${nick(st.me)} 님에게는 권하지 않아요.`, chips: ['지금 할 수 있는 거 추천해줘'] };
+    if (other && u && other.category === 'contest') return { text: `'${other.title}' 활동은 대학생 대회라 입학 전에는 신청하기 어려워요. 입학한 뒤 자격을 확인하고 도전할 수 있어요.`, chips: ['입학 전에 할 수 있는 공모전 있어?'] };
+    if (other) return { text: `'${other.title}' 활동은 ${other.target === 'freshman' ? (anyone(other) ? '신입생에게 권하려고 고른 공모전이라' : '신입생 대상이라') : u ? '재학생 대상이라' : '전공이 맞지 않아'} ${nick(st.me)} 님에게는 권하지 않아요.`, chips: ['지금 할 수 있는 거 추천해줘'] };
 
     if (/계획|일정.*(짜|만들)|준비.*(어떻게|방법|도와)|피해서|어떻게 준비/.test(q)) {
       const seen = before(log), nth = /두 ?번째/.test(q) ? 1 : /세 ?번째/.test(q) ? 2 : 0;
@@ -137,9 +187,17 @@ const ASK = (() => {
         const r = await planFor(items()[0] || choose);
         return { ...r, more: ['지금 추천하는 활동은 모두 다음 시험 전에 마감돼서 겹치는 시험이 없어요.'] };
       }
-      const cut = kind || topic ? items().find((x) => (!kind || x.category === kind[0]) && (!topic || x.skills.some((y) => topic[1].includes(y.replace('skill:', ''))))) : null;
+      const cut = u && kind?.[0] === 'contest' ? DATA.activities.find(anyone) : kind || topic ? items().find((x) => (!kind || x.category === kind[0]) && (!topic || x.skills.some((y) => topic[1].includes(y.replace('skill:', ''))))) : null;
       const first = cut || seen[0] || st.recs[0]?.activity;
       return first ? planFor(first) : { text: '지금은 계획을 만들 활동이 없어요.' };
+    }
+    if (u) {
+      if (!when && /신입생|선배|활동|행사|프로그램|뭐|있었|탐방|견학|캠프|특강|박람회|MT/i.test(q) && /작년|재작년|지난|20?2[56]\s*(학년도|학번|년)/.test(q)) return lastYears(q);
+      const old = !a && named(q, olds());
+      if (old) return { text: `'${old.title}' 활동은 ${yearOf(old)}년 사례예요. 2027년 일정은 아직 공지되지 않았어요.`, lines: [`시기: ${old.when}`, old.eligibility && `대상: ${old.eligibility}`].filter(Boolean), cards: [card(old)] };
+      const [m] = majorsIn(q), asked = [...log].reverse().find((x) => !x.me)?.pick;
+      if (m && !learn && !when && (kind?.[0] === 'contest' || asked)) return majorContest(m);
+      if (kind?.[0] === 'contest' && !a) return freshContest(when, topic);
     }
     if (u && /배정|전공.*(언제|신청|선택|고르|정하)|(언제|어떻게).*전공/.test(q)) {
       const r = u.assignment || {};
@@ -199,5 +257,5 @@ const ASK = (() => {
     if (big) return { text: `안녕하세요, ${n} 님. ${exams(aim(big).date)[0].label} 기간을 피해서 '${big.title.replace(/ \(.*/, '')}' 준비를 시작해 볼까요?`, cards: [{ ...card(big), plan: true }], chips: starters() };
     return { text: `안녕하세요, ${n} 님. ${r ? `지금 가장 추천하는 활동은 '${r.title}'예요.` : '무엇이 궁금하세요?'}`, cards: r ? [card(r)] : [], chips: starters() };
   }
-  return { answer, hello, starters };
+  return { answer, hello, starters, anyone, closed };
 })();

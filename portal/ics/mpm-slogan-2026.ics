@@ -1,0 +1,68 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:국민추천제 홍보 문구 공모 준비 계획
+BEGIN:VEVENT
+UID:demo-mpm-slogan-2026-s1-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:1단계 요강 확인과 팀 구성 · 국민추천제 홍보 문
+ 구 공모
+DESCRIPTION:공고문과 평가 기준 읽기\n팀원과 역할 정하기\n
+ 지난 수상작 살펴보기\n공고: https://www.mpm.go.kr/mpm/comm/noti
+ /newsNoitice/?mode=view&cntId=1931
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-mpm-slogan-2026-s2-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:2단계 기획과 자료 준비 · 국민추천제 홍보 문구 
+ 공모
+DESCRIPTION:문제와 목표 정하기\n필요한 도구와 자료 모으
+ 기\n지도교수에게 방향 확인받기\n공고: https://www.mpm.go.kr
+ /mpm/comm/noti/newsNoitice/?mode=view&cntId=1931
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-mpm-slogan-2026-s3-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:3단계 제작과 검증 · 국민추천제 홍보 문구 공모
+DESCRIPTION:첫 결과물 완성하기\n평가 기준에 맞춰 점검하
+ 기\n부족한 부분 고치기\n공고: https://www.mpm.go.kr/mpm/comm/no
+ ti/newsNoitice/?mode=view&cntId=1931
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-mpm-slogan-2026-s4-0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:4단계 마무리와 제출 · 국민추천제 홍보 문구 공모
+DESCRIPTION:제출 서류 최종 확인\n마감 전날까지 제출하기\n
+ 공고: https://www.mpm.go.kr/mpm/comm/noti/newsNoitice/?mode=view&cntId=1
+ 931
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-mpm-slogan-2026-m0@nudge-ai.example
+DTSTAMP:20261228T125301Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:접수 마감 · 국민추천제 홍보 문구 공모
+DESCRIPTION:https://www.mpm.go.kr/mpm/comm/noti/newsNoitice/?mode=view&cntI
+ d=1931
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:접수 마감 · 국민추천제 홍보 문구 공모
+END:VALARM
+END:VEVENT
+END:VCALENDAR
