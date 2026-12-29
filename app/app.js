@@ -312,8 +312,18 @@ const ownerName = (k) => (k === 'all' ? '함께' : nick(st.students.find((s) => 
 function teamCard(id, a) {
   const r = TEAM.rule(a), t = teamOf(id), team = mates(id), room = roomOf(id); if (!r) return '';
   if (team.length) return `<section class="mates"><h3>우리 팀 ${team.length + 1}명</h3><p class="names">${[st.me, ...team].map((s) => `<span>${I.face}${esc(nick(s))}</span>`).join('')}</p><small>할 일의 담당을 먼저 나눠 봤어요. 이름을 누르면 바꿀 수 있어요.${r.min > team.length + 1 ? ` 공고 기준으로 ${r.min}명 이상이어야 해요.` : ''}</small>${st.mine === id ? meetLine(id) : ''}<button class="link" data-go="team-${esc(id)}">우리 방 보기</button></section>`;
-  if (t.skip && !room) return `<p class="fine" style="margin-bottom:14px"><button class="link" data-go="team-${esc(id)}">함께할 방 찾기</button></p>`;
-  return `<section class="coach"><h3>${I.biskit('#fff', '#cfe6ff')}공개방</h3><p class="say">${room ? '방을 열고 함께할 사람을 기다리고 있어요.' : `${r.solo ? '이 대회는 혼자서도, 팀으로도 나갈 수 있어요.' : '이 대회는 팀으로 나가요.'} 함께할 방을 찾아볼까요?`}</p><p>${room ? '누가 참여하면 팀 계획으로 이어져요.' : '역할과 요일이 맞는 방을 골라 드려요. 직접 만들 수도 있어요.'}</p><div class="btns"><button class="btn" data-go="team-${esc(id)}">${room ? '내 방 보기' : '열린 방 보기'}</button>${room ? '' : `<button class="btn sub" data-alone>${r.solo ? '혼자 할게요' : '나중에'}</button>`}</div></section>`;
+  if ((t.skip || t.told) && !room) return `<p class="fine" style="margin-bottom:14px"><button class="link" data-go="team-${esc(id)}">함께할 방 찾기</button></p>`;
+  return `<section class="coach"><h3>${I.biskit('#fff', '#cfe6ff')}공개방</h3><p class="say">${room ? '방을 열고 함께할 사람을 기다리고 있어요.' : `${r.solo ? '이 대회는 혼자서도, 팀으로도 나갈 수 있어요.' : r.tbd ? '지난 대회는 팀으로 나갔어요.' : '이 대회는 팀으로 나가요.'} 함께할 방을 찾아볼까요?`}</p><p>${room ? '누가 참여하면 팀 계획으로 이어져요.' : '역할과 요일이 맞는 방을 골라 드려요. 직접 만들 수도 있어요.'}</p><div class="btns"><button class="btn" data-go="team-${esc(id)}">${room ? '내 방 보기' : '열린 방 보기'}</button>${room ? '' : `<button class="btn sub" data-alone>${r.solo ? '혼자 할게요' : '나중에'}</button>`}</div></section>`;
+}
+
+function popSheet(id) {
+  const r = TEAM.rule(rec(id).activity), now = clock(id), dates = (picksOf(id) || []).filter((d) => d >= now), open = roomsOf(id).filter((x) => !TEAM.full(x));
+  const fit = TEAM.best(open, st.me, dates)?.room || open.find((x) => TEAM.meet(dates, x.days).length);
+  setTeam(id, { told: true });
+  $('#sheet').innerHTML = `<div class="pop" role="dialog" aria-label="팀으로 나가기">${I.team}<h2>${r.solo ? '혼자서도, 팀으로도<br>나갈 수 있어요' : r.tbd ? '지난 대회는<br>팀으로 나갔어요' : '이 대회는<br>팀으로 나가요'}</h2>
+    <p>${fit ? `고른 날짜와 회의 요일이 맞는 방이 있어요.<small>${esc(ownerName(fit.slots[0].who))} 님의 방 · 회의 ${wdays(fit.days)}</small>` : '고른 날짜와 맞는 방은 아직 없어요. 직접 방을 만들어 보세요.'}${r.tbd ? '<small>올해 인원과 자격은 아직 공지 전이에요.</small>' : ''}</p>
+    <button class="btn" data-go="${fit ? 'team' : 'make'}-${esc(id)}">${fit ? '팀원 찾아보기' : '방 만들기'}</button><button class="btn sub" data-alone>${r.solo ? '혼자 할게요' : '나중에'}</button></div>`;
+  $('#sheet').hidden = false;
 }
 
 function coach(id, a, p, done, now, owner) {
@@ -426,7 +436,7 @@ document.addEventListener('click', (e) => { const a = e.target.closest('.gcal a'
 
 let hold;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(hold); hold = setTimeout(() => el.classList.remove('on'), 2200); }
-const route = () => { const [n, id] = location.hash.slice(1).match(/^([^-]*)-?(.*)$/).slice(1); return [V[n] ? n : 'lock', id && decodeURIComponent(id)]; };
+const route = () => { const [n, id] = location.hash.slice(1).match(/^([^-/]*)[-/]?(.*)$/).slice(1); return [V[n] ? n : 'lock', id && decodeURIComponent(id)]; };
 const go = (h) => { if (location.hash === '#' + h) draw(); else location.hash = h; };
 
 let last = '';
@@ -446,6 +456,7 @@ async function draw() {
   view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['ask', 'act', 'plan', 'days', 'team', 'make', 'crew', 'room'].includes(n) ? ' enter' : '');
   view.scrollTop = same ? y : 0;
   if (n === 'plan' && st.jump) { view.scrollTop = view.querySelector('.cal').offsetTop - 80; st.jump = false; } // 날짜를 고른 직후에는 채워진 달력부터 보여준다
+  if (n === 'plan' && st.pop === id) { st.pop = null; popSheet(id); }
   if (n === 'crew') view.scrollTop = view.scrollHeight;
   if (n === 'ask' && st.chat.length > 1 && !same) view.scrollTop = view.scrollHeight;
   last = location.hash;
@@ -482,7 +493,7 @@ document.addEventListener('click', async (e) => {
   else if ('filter' in d) { st.filter = d.filter; draw(); }
   else if ('sheet' in d) sheet();
   else if ('student' in d) { await choose(st.students.find((s) => s.id === d.student)); $('#sheet').hidden = true; go('lock'); }
-  else if ('alone' in d) { setTeam(id, { skip: true }); draw(); }
+  else if ('alone' in d) { setTeam(id, { skip: true }); $('#sheet').hidden = true; draw(); }
   else if ('join' in d) { if (!sit(id, d.join, +d.slot, st.me.id)) return; await joined(id); toast(`${ownerName(roomOf(id).slots[0].who)} 님의 방에 참여했어요. 채팅방도 생겼어요.`); draw(); scrollTop(); }
   else if ('guest' in d) { const s = guest(id), r = roomOf(id); sit(id, r.id, r.slots.findIndex((x) => !x.who), s.id); toast(`${nick(s)} 님이 참여했어요.`); draw(); }
   else if ('out' in d) { store.set('rooms', leave(rooms(), id, st.me.id)); setTeam(id, { roles: {}, meet: null }); toast('방에서 나왔어요.'); draw(); scrollTop(); }
@@ -507,7 +518,7 @@ document.addEventListener('click', async (e) => {
   else if ('clearpick' in d) { st.sel.set.clear(); draw(); }
   else if ('make' in d) {
     const r = makePick(id, [...st.sel.set].sort(), clock(id), d.make === 'force'); if (!r?.ok) return;
-    const back = st.from === id && st.moved; st.day = st.fail = st.sel = st.from = null; st.jump = true; toast('고른 날짜로 계획을 짰어요.');
+    const back = st.from === id && st.moved; st.day = st.fail = st.sel = st.from = null; st.jump = true; const pop = TEAM.rule(rec(id).activity) && !roomOf(id) && !teamOf(id).skip && !teamOf(id).told; if (pop) st.pop = id; else toast('고른 날짜로 계획을 짰어요.');
     if (back) history.back(); else go('plan-' + encodeURIComponent(id));
   }
   else if ('day' in d) { st.day = d.day; draw(); }
