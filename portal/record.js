@@ -1,5 +1,5 @@
 /* 비교과 활동을 올렸을 때만 쓰는 계산. AI 엔진(nudge_engine의 activities.py, diagnosis.py, recommendation.py)과 같은 규칙이다.
-   활동 내용은 이 화면 안에서만 계산하고 저장하거나 보내지 않는다. */
+   활동 내용은 이 화면 안에서만 계산하고 보내지 않는다. 앱과 함께 쓰는 것은 share.js가 맡는다. */
 const RECORD = (() => {
   const E = WEB.engine, R = E.rules, L = E.labels, DAY = 864e5, today = WEB.today;
   const re = (p) => new RegExp(p, 'i');
@@ -90,6 +90,28 @@ const RECORD = (() => {
   function already(titles, act) {
     const name = normal(act.title);
     return titles.map(normal).some((n) => n && (n === name || (Math.min(n.length, name.length) >= 8 && (name.includes(n) || n.includes(name)))));
+  }
+
+  // 활동을 뺀 진단 (diagnosis.py). tools는 도구를 다룬 활동 수다.
+  const DX = WEB.dx;
+  function basic(s, tools = 0) {
+    const year = Math.min(4, Math.max(1, s.year || 1)), done = Object.keys(DX.experiences).filter((e) => (s.experiences || []).includes(e));
+    const raw = { theory: s.gpa == null ? null : Math.round(55 + 40 * Math.min(1, Math.max(0, (s.gpa - 2) / 2))), tools: (s.enroll_date > today) ? null : DX.tools[year] };
+    for (const [axis, [base, bonus]] of Object.entries(DX.rules)) raw[axis] = Math.min(100, base + done.reduce((n, e) => n + (bonus[e] || 0), 0));
+    raw.tools = withTools(raw.tools, tools);
+    const scores = Object.fromEntries(DX.axes.map((a) => [a, raw[a]]));
+    const deep = done.some((e) => DX.deep.includes(e)), n = done.length;
+    const no = year >= 4 && deep && n >= 2 ? 4 : (deep && n >= 3) || (year >= 4 && n >= 2) ? 3 : n >= 2 || (year >= 3 && n >= 1) || year >= 4 ? 2 : 1;
+    const why = n ? `기록된 경험이 ${n}가지(${done.map((e) => DX.experiences[e]).join('·')})` : '기록된 경험이 아직 없는 상태';
+    const advice = no === 1 && major(s).undecided ? DX.undecided_advice : DX.advice[no];
+    const stage = { no, name: DX.stages[no], reason: `${(s.enroll_date > today) ? '입학 전이고' : `${year}학년이고`} ${why}라서, ${advice}` };
+    if (scores.theory === null && !n) return { scores, strengths: [], gaps: [], stage, feedback: DX.no_record };
+    const order = DX.axes.filter((a) => scores[a] !== null).sort((a, b) => scores[b] - scores[a]);
+    const strengths = order.slice(0, 2), gaps = order.slice(-2).sort((a, b) => scores[a] - scores[b]), g = gaps[0];
+    return {
+      scores, strengths, gaps, stage,
+      feedback: `${DX.with[strengths[0]]} ${DX.names[strengths[1]]} 점수가 가장 높습니다. 가장 낮은 축은 ${DX.names[g]}(${scores[g]}점)입니다. ${DX.steps[g]} 보완할 수 있습니다.`
+    };
   }
 
   // 진단 (diagnosis.py). base는 활동이 없을 때와 같은 진단 함수다.
@@ -232,5 +254,5 @@ const RECORD = (() => {
     });
   }
   const has = (s) => rows(s.activities).length > 0;
-  return { classify, diagnose, recommend, withTools, has };
+  return { classify, diagnose, recommend, basic, has };
 })();

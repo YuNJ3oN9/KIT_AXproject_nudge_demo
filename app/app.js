@@ -125,10 +125,10 @@ const V = {
     return head('마이페이지', { right: inert(I.gear, '설정') }) + `<button class="prof" data-sheet>${I.face}<span>${esc(st.me.name)} <small>${esc(major())} ${esc(grade(st.me))}</small></span></button>
       <div style="padding:0 16px"><button class="btn" data-sheet>시연할 가상 학생 바꾸기</button></div>
       <div class="menu">${items.map(([n, i]) => `<button data-no>${i}${esc(n)}</button>`).join('')}</div>
-      <div class="menu2"><button data-no>공지사항</button><button data-no>언어설정 <span>한국어</span></button><button data-reset>시연 기록 지우기 <span>알림, 계획, 체크 표시</span></button></div>`;
+      <div class="menu2"><button data-no>공지사항</button><button data-no>언어설정 <span>한국어</span></button>${st.me.activities ? `<button data-unshare>포털에서 올린 활동 지우기 <span>${st.me.activities.length}건</span></button>` : ''}<button data-reset>시연 기록 지우기 <span>알림, 계획, 체크 표시, 올린 활동</span></button></div>`;
   },
   biskit() {
-    const s = st.me, u = unit()?.undecided ? unit() : null, r = st.push?.activity && rec(st.push.activity.id) || st.recs[0], m = st.mile, mine = st.mine;
+    const s = st.me, u = unit()?.undecided ? unit() : null, r = !st.used && st.push?.activity && rec(st.push.activity.id) || st.recs[0], m = st.mile, mine = st.mine;
     const saved = mine && rec(mine), max = m.levels[m.levels.length - 1].threshold, pos = (v) => Math.min(100, v / max * 100);
     const kinds = Object.keys(KINDS).filter((k) => st.recs.some((x) => x.activity.category === k));
     if (st.filter !== 'all' && !kinds.includes(st.filter)) st.filter = 'all';
@@ -143,7 +143,7 @@ const V = {
       html += `<section class="sec" style="padding-top:22px"><header><h2>준비 중인 활동</h2></header><button class="card row" style="padding:16px 20px" data-go="plan-${esc(mine)}">${dateBox(when(saved.activity), true)}<div><strong>${esc(saved.activity.title)}</strong><small>${all ? `할 일 ${all}개 가운데 ${done}개 완료` : '계획 이어서 보기'}</small></div>${svg('<path d="M9 5l7 7-7 7" fill="none" stroke="#999" stroke-width="2"/>', 'width="18"')}</button>${c?.late.length ? `<button class="nudge" data-go="plan-${esc(mine)}"><b>실행 코치</b><span>${c.days}일 밀렸어요. 남은 일정을 다시 짜 볼까요?<small>시연용 날짜 ${md(now)} 기준</small></span>${I.next}</button>` : ''}</section>`;
     }
     html += growth();
-    html += r ? `<section class="sec lead"><small>${esc((st.push?.send !== false && st.push?.timing_reason) || `${s.name} 님에게 맞춘 활동`)}</small><header><h2>${esc(nick(s))} 님을 위한 AI 추천</h2></header>
+    html += r ? `<section class="sec lead"><small>${esc(st.used ? `포털에 올린 비교과 활동 ${st.used}건을 반영했어요` : (st.push?.send !== false && st.push?.timing_reason) || `${s.name} 님에게 맞춘 활동`)}</small><header><h2>${esc(nick(s))} 님을 위한 AI 추천</h2></header>
       <div class="card"><div class="tags"><span class="chip">${esc(KINDS[r.activity.category] || r.activity.category)}</span><span class="dday">${left(r.activity)}</span></div>
       <h3>${esc(r.activity.title)}</h3><p class="host">${esc(r.activity.host)}</p>
       <ul class="why">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -323,7 +323,7 @@ const mean = (o) => { const l = Object.values(o).filter((x) => x != null); retur
 const STEPS = { research: [['lab', '학부연구생을 하면', 30], ['paper', '논문을 내면', 35]], project: [['contest', '공모전에 나가면', 25], ['intern', '현장실습을 하면', 30], ['club', '전공 동아리를 하면', 20]], cert: [['cert', '기사 자격증을 따면', 40], ['training', '전공 교육을 마치면', 30]], global: [['language', '공인어학 성적을 내면', 55]] };
 function nextStep(g) {
   for (const k of Object.keys(STEPS).filter((x) => g.scores[x] < 100).sort((a, b) => g.scores[a] - g.scores[b])) {
-    const x = STEPS[k].find(([e]) => !st.me.experiences.includes(e)); if (x) return { k, say: x[1], to: Math.min(100, g.scores[k] + x[2]) };
+    const x = STEPS[k].find(([e]) => !st.me.experiences.includes(e) && !st.gained.includes(e)); if (x) return { k, say: x[1], to: Math.min(100, g.scores[k] + x[2]) };
   }
   return null;
 }
@@ -340,10 +340,11 @@ function drops(g) {
 }
 function growth() {
   const g = st.diag, who = esc(nick(st.me)), wrap = (x) => `<section class="sec grow"><small>나만 볼 수 있어요</small><header><h2>내 성취도</h2></header><div class="card">${x}</div></section>`;
-  if (!g?.strengths?.length) return wrap(`<p class="big">첫 기록을 기다리고 있어요</p><p>${st.me.enroll_date > TODAY ? '입학 전이라 아직 점수와 순위가 없어요. 입학한 뒤 수업을 듣고 활동하면 여기에 채워져요.' : '아직 성적과 활동 기록이 없어요. 기록이 쌓이면 여기에 채워져요.'}</p>`);
+  if (!g?.strengths?.length || st.me.enroll_date > TODAY) return wrap(`<p class="big">첫 기록을 기다리고 있어요</p><p>${st.me.enroll_date > TODAY ? '입학 전이라 아직 점수와 순위가 없어요. 입학한 뒤 수업을 듣고 활동하면 여기에 채워져요.' : '아직 성적과 활동 기록이 없어요. 기록이 쌓이면 여기에 채워져요.'}</p>`);
   const avg = mean(g.scores), all = topPct(avg), best = g.strengths[0], up = nextStep(g), name = (k) => AXIS[k].join(''), after = up && topPct(mean({ ...g.scores, [up.k]: up.to }));
   const front = all <= 50;
   return wrap(`<p class="big">${front ? `${who} 님은 지금 <b>상위 ${all}%</b>예요` : `${who} 님은 ${josa(name(best), '이', '가')} <b>상위 ${topPct(g.scores[best])}%</b>예요`}<em>예시 순위</em></p><p>${front ? `가장 강한 역량은 ${name(best)}, 상위 ${topPct(g.scores[best])}%예요.` : `여섯 역량 평균은 ${Math.round(avg)}점이고, 더 키울 수 있어요.`}</p>
+    ${g.activity_effects?.length ? `<p class="added">포털에 올린 활동으로 ${g.activity_effects.map((x) => `${name(x.axis)} <b>+${x.delta}</b>`).join(', ')}</p>` : ''}
     ${drops(g)}
     ${up ? `<p class="up"><b>${up.say}</b> ${josa(name(up.k), '이', '가')} ${g.scores[up.k]}점에서 ${up.to}점으로 올라요.${front && after < all ? ` 순위도 상위 ${after}%가 돼요.` : ''}</p>` : ''}
     <p class="fine">물방울이 클수록 점수가 높아요. 진한 색은 강점, 점선은 먼저 키울 역량이에요. 순위는 실제 학생들과 비교한 것이 아니라 시연용 기준으로 계산한 예시예요.</p>`);
@@ -412,7 +413,7 @@ function coachDo(k, id) {
 
 function bubbles() {
   const log = st.chat;
-  return `<p class="basis">학교 자료와 추천 결과에서 찾아 답합니다.</p>` + log.map((m, i) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : `<div class="bot"><p>${esc(m.text)}</p>${m.lines?.length ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(m.more || []).map((x) => `<p class="fine">${esc(x)}</p>`).join('')}
+  return `<p class="basis">학교 자료와 추천 결과에서 찾아 답합니다.</p>` + log.map((m, i) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : `<div class="bot">${m.ai ? '<small class="by">Powered by Kanana</small>' : ''}<p${m.wait ? ' class="wait"' : ''}>${esc(m.text)}</p>${m.lines?.length ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(m.more || []).map((x) => `<p class="fine">${esc(x)}</p>`).join('')}
       ${(m.cards || []).map((c) => { const a = rec(c.id)?.activity; return a ? `<button class="row" data-go="${c.team ? `team-${esc(a.id)}` : c.plan ? `plan-${esc(a.id)}` : `act-${esc(a.id)}`}">${past(a) ? `<div class="date any"><b>${yearOf(a)}</b></div>` : dateBox(when(a))}<div><strong>${esc(a.title)}</strong><small>${esc(c.sub)}${c.team ? ' · 열린 방 보기' : c.plan ? ' · 계획 보기' : ''}</small></div></button>` : ''; }).join('')}</div>
       ${i === log.length - 1 && m.chips?.length ? `<div class="chipsq">${m.chips.map((c) => `<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}`)).join('');
 }
@@ -420,6 +421,7 @@ async function ask(q) {
   q = q.trim(); if (!q || st.busy) return;
   const me = st.me, log = st.chat, show = () => { const el = $('#log'); if (!el || st.chat !== log) return; el.innerHTML = bubbles(); const mine = el.querySelectorAll('.mine'); $('#view').scrollTop = mine[mine.length - 1].offsetTop - 80; };
   st.busy = true; log.push({ me: 1, text: q }); show();
+  if (typeof THINK !== 'undefined' && API.isLive()) { await THINK.reply(q, log, show, () => me === st.me && st.chat === log); if (me === st.me) st.busy = false; return; }
   let r; try { r = await ASK.answer(q, log); } catch (e) { console.error(e); r = { text: '답을 만들지 못했어요. 다른 말로 물어봐 주세요.' }; }
   st.busy = false; if (me !== st.me) return;
   log.push(r); show();
@@ -498,9 +500,29 @@ async function draw() {
 }
 
 async function choose(s) {
-  st.me = s; st.plans = {}; st.chat = []; st.busy = false; st.talk = []; st.room = 'ai'; st.bot = '기본 챗봇'; st.filter = 'all'; st.fail = st.sel = st.day = null; store.set('student', s.id);
-  const [r, p, m, g] = await Promise.all([API.recommend(s), API.push(s), API.mileage(s), API.diagnose(s)]); st.diag = g;
-  st.recs = (r.items || []).filter((x) => x.activity && !past(x.activity) && (x.activity.deadline ? x.activity.deadline >= TODAY : x.activity.target === 'freshman' && aim(x.activity).date)); st.push = p; st.mile = m; st.mine = store.get(planKey()) || null; st.extra = null;
+  st.me = { ...s }; st.ready = false; st.stamp = null; st.used = 0; st.gained = []; st.plans = {}; st.chat = []; st.busy = false; st.talk = []; st.room = 'ai'; st.bot = '기본 챗봇'; st.filter = 'all'; st.fail = st.sel = st.day = null; store.set('student', s.id);
+  const me = st.me, [, p, m] = await Promise.all([API.shared(s).then((got) => load(me, got)), API.push(s), API.mileage(s)]); if (me !== st.me) return;
+  st.push = p; st.mile = m; st.mine = store.get(planKey()) || null; st.extra = null; st.ready = true;
+}
+async function load(me, got) {
+  const list = got?.activities?.length ? got.activities : null, { activities, ...base } = me, s = list ? { ...base, activities: list } : base;
+  const [r, g, c] = await Promise.all([API.recommend(s), API.diagnose(s), list && API.classify(list)]); if (me !== st.me) return;
+  if (list) me.activities = list; else delete me.activities;
+  const used = (c?.items || []).filter((x) => x.status === 'used');
+  st.stamp = got?.stamp || null; st.used = used.length; st.diag = g;
+  st.gained = used.filter((x) => x.axes.some((k) => k !== 'tools')).map((x) => x.kind); // 이미 점수에 들어간 경험은 다음 할 일로 다시 권하지 않는다
+  st.recs = (r.items || []).filter((x) => x.activity && !past(x.activity) && (x.activity.deadline ? x.activity.deadline >= TODAY : x.activity.target === 'freshman' && aim(x.activity).date));
+}
+let syncing = false;
+async function sync() {
+  if (syncing || !st.ready || st.busy) return; syncing = true;
+  try {
+    const me = st.me, got = await API.shared(me); if (!got || me !== st.me || got.stamp === st.stamp) return;
+    await load(me, got); if (me !== st.me) return;
+    if (st.chat.length < 2 && route()[0] !== 'ask') st.chat = [];
+    if (['biskit', 'my'].includes(route()[0])) draw();
+    if (route()[0] !== 'lock') toast(!got.activities ? '올린 활동을 지워 원래 추천으로 돌아왔어요.' : st.used ? `포털에 올린 활동 ${st.used}건을 추천에 반영했어요.` : '포털에 올린 활동을 받았지만 추천에 쓸 분야를 찾지 못했어요.');
+  } catch (e) { console.error(e); } finally { syncing = false; }
 }
 function sheet() {
   $('#sheet').innerHTML = `<div role="dialog" aria-label="가상 학생 고르기"><h2>시연할 가상 학생</h2><p class="fine" style="margin:2px 0 8px">모두 만들어 낸 인물입니다. 고르면 알림부터 다시 시작합니다.</p>${st.students.map((s) => `<button class="row" data-student="${esc(s.id)}" aria-pressed="${s.id === st.me.id}">${I.face}<div><strong>${esc(s.name)} · ${esc(DATA.majors.find((m) => m.id === s.major_id)?.name)} ${esc(grade(s))}</strong><small>${esc(s.persona)}</small></div></button>`).join('')}</div>`;
@@ -557,7 +579,8 @@ document.addEventListener('click', async (e) => {
   else if ('day' in d) { st.day = d.day; draw(); }
   else if ('meet' in d) { setTeam(id, { meet: d.meet === '' ? null : +d.meet }); draw(); }
   else if ('start' in d) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); toast('비스킷 탭 맨 위에 담았어요.'); st.sel = null; st.from = id; go('days-' + encodeURIComponent(id)); }
-  else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); store.set('clock-' + s.id, null); DATA.activities.forEach((a) => { store.set(`done-${s.id}-${a.id}`, []); store.set(`again-${s.id}-${a.id}`, null); store.set(`team-${s.id}-${a.id}`, null); store.set(`days-${s.id}-${a.id}`, null); }); }); store.set('rooms', null); st.fail = null; const r = await API.reset(); st.mine = st.extra = null; st.chat = []; st.talk = []; toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
+  else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); store.set('clock-' + s.id, null); DATA.activities.forEach((a) => { store.set(`done-${s.id}-${a.id}`, []); store.set(`again-${s.id}-${a.id}`, null); store.set(`team-${s.id}-${a.id}`, null); store.set(`days-${s.id}-${a.id}`, null); }); }); store.set('rooms', null); st.fail = null; const r = await API.reset(); st.mine = st.extra = null; st.chat = []; st.talk = []; await sync(); toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
+  else if ('unshare' in d) { try { await API.unshare(st.me); await sync(); } catch { toast('지우지 못했어요. 연결을 확인하고 다시 눌러 주세요.'); } }
   else if ('ics' in d) calSheet(id);
   else if ('file' in d) {
     try {
@@ -592,4 +615,5 @@ const scrollTop = () => { $('#view').scrollTop = 0; window.scrollTo(0, 0); };
   st.students = await API.students();
   await choose(st.students.find((s) => s.id === store.get('student')) || st.students[0]);
   draw();
+  API.onShare(sync);
 })().catch((e) => { console.error(e); $('#view').innerHTML = '<p class="empty">화면을 불러오지 못했습니다. 다시 열어 주세요.</p>'; });

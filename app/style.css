@@ -171,6 +171,7 @@ summary { cursor: pointer; padding: 8px 0; font-size: 15px; font-weight: 500; co
 .basis { align-self: center; padding: 10px 0 2px; font-size: 12px; color: var(--mid); }
 .bot { max-width: 92%; padding: 13px 15px; border-radius: 4px 18px 18px 18px; background: #fff; font-size: 15px; } .bot ul { list-style: none; margin-top: 8px; font-size: 14px; } .bot li { padding: 4px 0; } .bot .fine { margin-top: 8px; }
 .bot .row { margin-top: 10px; padding: 9px 10px; gap: 12px; border-radius: 12px; background: #f4f8fd; } .bot .row strong { font-size: 14.5px; }
+.bot .by { display: block; margin-bottom: 4px; font-size: 11.5px; color: var(--mid); } .bot .wait { color: var(--mid); }
 .mine { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 18px 4px 18px 18px; background: #0f7bec; color: #fff; font-size: 15px; }
 .chipsq { display: flex; flex-wrap: wrap; gap: 7px; } .chipsq button { padding: 9px 13px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px #b9d8f7; color: #0b66c5; font-size: 14px; }
 #asker, #talker, #crewer { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 16px 12px; background: #fff; border-top: 1px solid var(--line); }
@@ -230,6 +231,7 @@ summary { cursor: pointer; padding: 8px 0; font-size: 15px; font-weight: 500; co
 .grow .big { font-size: 18px; font-weight: 600; line-height: 1.45; color: #111; } .grow .big b { font-size: 23px; font-weight: 700; color: #0f7bec; } .grow .big em { display: inline-block; margin-left: 7px; padding: 2px 7px; border-radius: 7px; background: #eef1f4; font-size: 11.5px; font-style: normal; font-weight: 500; color: #4a5561; vertical-align: 3px; } .grow .card > p:not(.big):not(.fine):not(.up) { margin-top: 3px; font-size: 14px; color: #555; }
 .drops { display: block; width: 100%; margin: 14px 0 12px; } .drops circle { fill: #d6e8fc; } .drops text { font-size: 11.5px; text-anchor: middle; fill: #17406b; } .drops .n { font-size: 17px; font-weight: 700; } .drops .hi1 circle { fill: #0f6fd6; } .drops .hi1 text { fill: #fff; } .drops .lo1 circle { fill: #fff; stroke: #0f7bec; stroke-width: 1.6; stroke-dasharray: 4 3; }
 .up { padding: 11px 13px; border-radius: 12px; background: #e3f0ff; font-size: 14px; color: #17406b; } .up b { font-weight: 600; color: #0b5cb0; } .grow .fine { margin-top: 10px; }
+.grow .added { margin-top: 8px; font-size: 14px; color: #17406b; } .grow .added b { font-weight: 700; color: #0f7bec; }
 
 /* 링크 판: 실제 앱으로 오해하지 않도록 안내 띠를 크게, 항상 보이게 둔다 */
 #demo { position: relative; z-index: 60; padding: 7px 12px 8px; background: #ffd84d; color: #1d1603; font-size: 12.5px; line-height: 1.4; }

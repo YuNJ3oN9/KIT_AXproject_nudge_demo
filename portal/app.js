@@ -25,13 +25,13 @@ const guess = (a) => (a.events || []).find((e) => e.estimated)?.date; // 공개 
 const due = (a) => (past(a) ? '작년 사례' : a.status === 'always' ? '언제나 가능' : !a.deadline && guess(a) ? `${+guess(a).slice(5, 7)}월 예상` : !a.deadline && a.status_label ? a.status_label : dday(a.deadline));
 const web = (u) => (/^https?:\/\//.test(u || '') ? u : '');
 
-const S = { students: [], majors: [], student: null, draft: null, choice: null, cert: null, banner: null, answered: false, closed: false, diag: null, recs: null, pick: null, plan: null, month: null, key: '', act: null, actMsg: '' };
+const S = { students: [], majors: [], student: null, draft: null, choice: null, cert: null, banner: null, answered: false, closed: false, diag: null, recs: null, pick: null, plan: null, month: null, key: '', act: null, actMsg: '', stamp: null, unshared: false };
 const major = (id) => S.majors.find((m) => m.id === id) || S.majors[0];
 // 입학 전 학생은 학년 대신 "2027학번 입학 예정"으로 보여 준다.
 const entering = (s) => s.enroll_date > today && s.year === 1;
 const grade = (s) => (entering(s) ? `${s.admission_year}학번 입학 예정` : `${s.year}학년`);
 const draftKey = () => JSON.stringify(S.draft);
-// 비스킷에서 읽은 활동은 창이 열려 있는 동안만 메모리에 두고 어디에도 저장하지 않는다.
+// 비스킷에서 읽은 활동은 여기에 저장하지 않는다. 앱과 함께 쓰는 것은 API.share만 맡는다.
 const remember = () => { try { sessionStorage.setItem('nudge', JSON.stringify({ id: S.student.id, draft: { ...S.draft, activities: undefined }, pick: S.pick })); } catch { /* 저장이 막혀도 시연은 계속된다 */ } };
 
 /* ---------- 포털 ---------- */
@@ -208,7 +208,7 @@ function record() {
 }
 
 /* 비스킷 엑셀 올리기. 파일은 biskit.js가 브라우저 안에서 읽는다. */
-const canRead = () => !!API.classify && typeof BISKIT !== 'undefined';
+const canRead = () => !!API.classify && !!API.share && typeof BISKIT !== 'undefined';
 const NEED = 'unknown';
 function biskit() {
   const list = S.draft.activities, r = S.act;
@@ -217,7 +217,7 @@ function biskit() {
   if (!list || !r) return `<h3>비스킷 비교과 내역 올리기</h3>
     <p>비스킷에서 내려받은 비교과 활동 내역 엑셀을 올리면 그동안 한 활동을 진단과 추천에 반영합니다. 올리지 않아도 다음 단계로 갈 수 있습니다.</p>
     <div class="bk-drop">${file('엑셀 파일 고르기')}<span>또는 파일을 여기에 끌어다 놓으세요 (.xls, .xlsx)</span></div>${msg}
-    <p class="fine">활동 목록만 꺼내 계산에 쓰고 저장하지 않습니다. 이름, 학번, 생년월일은 어디로도 보내지 않으며, 새로고침하면 올린 내용이 사라집니다.</p>`;
+    <p class="fine">활동 목록만 꺼내 계산에 씁니다. 이름, 학번, 생년월일은 꺼내지 않습니다. ${API.share.note}</p>`;
   const row = (x, i) => {
     const a = list[i], v = !a.fields ? '' : a.fields.length ? a.fields[0] : '-';
     const tags = [...(x.fields || []).map((k) => r.fields.find((f) => f.id === (k.id || k))?.label || k.label || k), ...(x.axes || []).map((k) => AXIS[k] || k)];
@@ -227,17 +227,41 @@ function biskit() {
   };
   const of = (s) => r.items.map((x, i) => (x.status === s ? row(x, i) : '')).filter(Boolean), used = of('used'), need = of(NEED), skip = of('skipped');
   return `<h3>비스킷 비교과 내역</h3>
-    <p class="bk-sum">활동 ${list.length}건을 읽어 <b>${used.length}건</b>을 진단과 추천에 반영합니다.</p>
+    <p class="bk-sum">활동 ${list.length}건을 읽어 <b>${used.length}건</b>을 진단과 추천에 반영합니다.${S.unshared ? '' : ' 앱의 추천과 내 성취도에도 반영했습니다.'}</p>${S.unshared ? '<p class="bk-err" role="alert">앱에는 반영하지 못했습니다. 파일을 다시 올려 주세요.</p>' : ''}
     <div class="bk-btns">${file('다른 파일 올리기')}<button class="undo" type="button" data-do="bkclear">올린 내용 지우기</button></div>${msg}
     ${need.length ? `<h4>분야를 알 수 없는 활동 ${need.length}건</h4><p class="fine">분야를 고르면 바로 반영됩니다. 그대로 두면 계산에 쓰지 않습니다.</p><ul class="bk-list">${need.join('')}</ul>` : ''}
     ${used.length ? `<h4>반영하는 활동 ${used.length}건</h4><p class="fine">분류가 맞지 않으면 바꿔 주세요.</p><ul class="bk-list">${used.join('')}</ul>` : ''}
     ${skip.length ? `<details><summary>계산에서 뺀 활동 ${skip.length}건</summary><ul class="bk-list">${skip.join('')}</ul></details>` : ''}
-    <p class="fine">이름, 학번, 생년월일은 꺼내지 않았습니다. 활동 목록도 저장하지 않아 새로고침하면 사라집니다.</p>`;
+    <p class="fine">이름, 학번, 생년월일은 꺼내지 않았습니다. 활동 목록은 ${API.share.note}</p>`;
 }
 // 여러 번 이어서 고쳐도 마지막 결과만 쓰고, 그 사이 학생이 바뀌면 버린다.
 let turn = 0;
+// 앱으로 보내거나 지우는 일은 누른 차례대로 한다.
+let sending = Promise.resolve();
+const send = (job) => (sending = sending.catch(() => {}).then(job));
+// 앱과 함께 쓰는 활동에 맞춘다. 새로고침한 뒤에도 이어지고, 앱에서 지웠거나 시간이 지났으면 여기서도 뺀다.
+async function sync() {
+  if (!canRead() || S.unshared) return;
+  const me = turn, d = S.draft, stale = () => me !== turn || d !== S.draft;
+  try {
+    const got = await API.share.get(S.student.id); if (stale() || got.stamp === S.stamp) return;
+    const r = got.activities && await API.classify(got.activities); if (stale()) return;
+    if (r) { d.activities = got.activities; S.act = r; } else { delete d.activities; S.act = null; }
+    S.stamp = got.stamp;
+  } catch { /* 확인하지 못하면 지금 화면의 내용을 그대로 쓴다 */ }
+}
+async function clearShared() {
+  const me = ++turn, d = S.draft, id = S.student.id, box = $('#bk'); box.setAttribute('aria-busy', 'true');
+  let ok = true; try { await send(() => API.share.drop(id)); } catch { ok = false; }
+  if (me !== turn || d !== S.draft) return;
+  if (ok) { delete d.activities; S.act = null; S.stamp = null; S.unshared = false; }
+  S.actMsg = ok ? '' : '올린 내용을 지우지 못했습니다. 다시 눌러 주세요.';
+  if (!$('#bk')) return;
+  $('#bk').innerHTML = biskit(); $('#bk').removeAttribute('aria-busy');
+  $('#live').textContent = ok ? '올린 내용을 지웠습니다. 앱에서도 빠집니다.' : ''; $(ok ? '#bkFile' : '[data-do="bkclear"]')?.focus();
+}
 async function classify(get, focus) {
-  const me = ++turn, d = S.draft, box = $('#bk'); box.setAttribute('aria-busy', 'true'); S.actMsg = '';
+  const me = ++turn, d = S.draft, id = S.student.id, box = $('#bk'); box.setAttribute('aria-busy', 'true'); S.actMsg = '';
   const stale = () => me !== turn || d !== S.draft;
   try {
     const list = await get(); if (stale()) return;
@@ -245,6 +269,8 @@ async function classify(get, focus) {
     try { r = await API.classify(list); } catch { throw Object.assign(new Error('활동을 분류하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'), { biskit: true }); }
     if (stale()) return;
     d.activities = list; S.act = r;
+    const stamp = await send(() => API.share.put(id, list)).catch(() => null); if (stale()) return;
+    S.stamp = stamp; S.unshared = !stamp;
   } catch (e) { if (stale()) return; S.actMsg = e.biskit ? e.message : '파일을 읽지 못했습니다. 비스킷에서 내려받은 엑셀인지 확인해 주세요.'; }
   const now = $('#bk'); if (!now) return;
   const open = $('details', now)?.open; now.innerHTML = biskit(); now.removeAttribute('aria-busy');
@@ -353,6 +379,7 @@ async function route(focus = true) {
   document.body.classList.toggle('at-portal', h === 'portal');
   try {
     if (h === 'portal' && !S.banner) { [S.banner, S.cert] = await Promise.all([API.banner(S.student, today), API.mileage?.(S.student).catch(() => null)]); S.answered = false; }
+    if (['record', 'analysis', 'plan'].includes(h)) await sync();
     if (h === 'analysis' || h === 'plan') await compute(h === 'plan');
     if (id !== run) return;
     if (h === 'plan' && !S.plan) { location.hash = 'analysis'; return; }
@@ -370,7 +397,7 @@ const answer = (type) => { if (S.banner && !S.answered) { S.answered = true; API
 function setStudent(id) {
   S.student = S.students.find((s) => String(s.id) === String(id)) || S.students[0];
   S.draft = structuredClone(S.student); S.draft.experiences ||= [];
-  S.banner = null; S.closed = false; S.pick = null; S.key = ''; S.plan = null; S.act = null; S.actMsg = ''; remember();
+  S.banner = null; S.closed = false; S.pick = null; S.key = ''; S.plan = null; S.act = null; S.actMsg = ''; S.stamp = null; S.unshared = false; remember();
 }
 const redraw = (id) => { remember(); info(); $('#' + id)?.focus(); };
 
@@ -385,7 +412,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'retry') route();
   if (act === 'revert') { S.draft.major_id = S.student.major_id; S.draft.year = S.student.year; redraw('major'); }
   if (act === 'nogpa') { S.draft.gpa = null; remember(); record(); $('#gpa').focus(); }
-  if (act === 'bkclear') { turn++; delete S.draft.activities; S.act = null; S.actMsg = ''; $('#bk').innerHTML = biskit(); $('#bkFile').focus(); }
+  if (act === 'bkclear') clearShared();
   if (act === 'ics') {
     const b = e.target.closest('button'); b.disabled = true;
     try {

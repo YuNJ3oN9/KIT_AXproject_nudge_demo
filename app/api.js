@@ -1,17 +1,19 @@
-/* 서버 대신 data.js에 담긴 엔진 결과를 돌려준다. 고른 활동과 체크 표시는 이 폰의 브라우저에만 남는다. */
+/* 서버 대신 data.js에 담긴 엔진 결과를 돌려준다. 고른 활동과 체크 표시는 이 폰의 브라우저에만 남는다.
+   같은 브라우저의 포털에서 비교과 활동을 올렸을 때만 record.js로 추천과 진단을 다시 계산한다. */
 const API = (() => {
   const card = (r) => ({ ...r, activity: DATA.activities.find((a) => a.id === r.activity_id) });
   // 전공 선택 계획만 모집단위마다 다르다.
   const key = (s, a) => (DATA.plans[a.id] ? a.id : `${a.id}|${s.major_id}`);
   return {
     start: async () => true, isLive: () => true, source: () => 'live', students: async () => DATA.students,
-    picked: async () => null, pick: async () => {}, reset: async () => ({ ok: true }),
-    mileage: async (s) => MOCK.mileage(s), diagnose: async (s) => DATA.diag[s.id],
+    picked: async () => null, pick: async () => {}, reset: async () => { SHARE.drop(); return { ok: true }; },
+    mileage: async (s) => MOCK.mileage(s), diagnose: async (s) => (RECORD.has(s) ? RECORD.diagnose(s, RECORD.basic) : DATA.diag[s.id]),
     async push(s) {
       const { copies, ...p } = DATA.push[s.id];
       return copies ? { ...card(p), ...copies[DATA.students.indexOf(s) % copies.length], impression_id: null } : { ...p, activity: null };
     },
-    recommend: async (s) => ({ items: DATA.recs[s.id].map(card) }),
+    recommend: async (s) => ({ items: (RECORD.has(s) ? RECORD.recommend(s, RECORD.basic, 12) : DATA.recs[s.id]).map(card) }),
+    shared: async (s) => SHARE.get(s.id), unshare: async (s) => SHARE.drop(s.id), classify: async (list) => RECORD.classify(list), onShare: (fn) => SHARE.watch(fn),
     plan: async (s, a) => DATA.plans[key(s, a)], ics: async (s, a) => ({ url: 'ics/' + key(s, a).replace('|', '_') + '.ics' }),
     event() {}
   };
