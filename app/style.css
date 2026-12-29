@@ -173,9 +173,9 @@ summary { cursor: pointer; padding: 8px 0; font-size: 15px; font-weight: 500; co
 .bot .row { margin-top: 10px; padding: 9px 10px; gap: 12px; border-radius: 12px; background: #f4f8fd; } .bot .row strong { font-size: 14.5px; }
 .mine { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 18px 4px 18px 18px; background: #0f7bec; color: #fff; font-size: 15px; }
 .chipsq { display: flex; flex-wrap: wrap; gap: 7px; } .chipsq button { padding: 9px 13px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1px #b9d8f7; color: #0b66c5; font-size: 14px; }
-#asker, #talker { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 16px 12px; background: #fff; border-top: 1px solid var(--line); }
-#asker input, #talker input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #f0f2f4; font: inherit; font-size: 16px; color: var(--ink); } #asker input:focus, #talker input:focus { outline: 2px solid var(--blue); } #asker input::placeholder, #talker input::placeholder { color: #6b6b6b; }
-#asker button, #talker button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #0f7bec; color: #fff; } #asker svg, #talker svg { width: 22px; height: 22px; }
+#asker, #talker, #crewer { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 10px 16px 12px; background: #fff; border-top: 1px solid var(--line); }
+#asker input, #talker input, #crewer input { flex: 1; min-width: 0; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #f0f2f4; font: inherit; font-size: 16px; color: var(--ink); } #asker input:focus, #talker input:focus, #crewer input:focus { outline: 2px solid var(--blue); } #asker input::placeholder, #talker input::placeholder { color: #6b6b6b; }
+#asker button, #talker button, #crewer button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #0f7bec; color: #fff; } #asker svg, #talker svg, #crewer svg { width: 22px; height: 22px; }
 
 .bots { position: sticky; top: 66px; z-index: 4; display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 8px; background: #fff; border-top: 1px solid var(--line); }
 .bots .side { width: 44px; height: 44px; display: grid; place-items: center; } .bots .side svg { width: 21px; height: 21px; }
@@ -222,6 +222,10 @@ summary { cursor: pointer; padding: 8px 0; font-size: 15px; font-weight: 500; co
 .forme { margin: -3px -4px 14px; padding: 12px 13px; border-radius: 12px; background: #e3f0ff; } .forme strong { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #0b5cb0; } .forme svg { width: 19px; } .forme ul { margin: 8px 0 0; padding-left: 17px; font-size: 13.5px; line-height: 1.55; } .forme li { list-style: disc; }
 .form h3 { margin: 20px 0 9px; font-size: 15.5px; font-weight: 600; } .opts { display: flex; flex-wrap: wrap; gap: 8px; } .opts button { padding: 10px 14px; border: 1px solid #d5dbe2; border-radius: 12px; font-size: 14px; color: #333; } .opts button[aria-pressed=true] { border-color: #0f7bec; background: #0f7bec; color: #fff; font-weight: 600; } .opts button:disabled { opacity: .4; } .opts.wk { gap: 5px; margin-bottom: 8px; } .opts.wk button { flex: 1; text-align: center; padding: 10px 0; }
 .hint { margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: #e3f0ff; font-size: 13.5px; } .hint b { font-weight: 600; color: #0b5cb0; } .hint small { display: block; margin-top: 2px; color: #5a6672; }
+.room span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.35; }
+.crew { min-height: calc(100% - 66px - 67px); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 16px 20px; } .crew .sys { align-self: center; max-width: 90%; font-size: 12.5px; text-align: center; color: #5a6672; }
+.says { display: flex; gap: 9px; max-width: 85%; } .says .face { width: 36px; height: 36px; flex: none; } .says b { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; } .says em { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #e8ecf0; color: #4a5561; font-size: 11.5px; font-style: normal; font-weight: 500; } .says p { padding: 10px 14px; border-radius: 4px 18px 18px 18px; background: #f0f2f4; font-size: 15px; } .crew .mine, .says p { overflow-wrap: anywhere; }
+.gcal a { display: flex; align-items: center; gap: 10px; padding: 11px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px; color: #222; text-decoration: none; } .gcal span { flex: 1; } .gcal small { display: block; font-size: 12.5px; color: #0b66c5; } .gcal b { flex: none; padding: 7px 12px; border-radius: 9px; background: #0f7bec; color: #fff; font-size: 13px; font-weight: 600; } .gcal .seen b { background: #e8ecf0; color: #4a5561; }
 
 /* 링크 판: 실제 앱으로 오해하지 않도록 안내 띠를 크게, 항상 보이게 둔다 */
 #demo { position: relative; z-index: 60; padding: 7px 12px 8px; background: #ffd84d; color: #1d1603; font-size: 12.5px; line-height: 1.4; }
@@ -229,5 +233,5 @@ summary { cursor: pointer; padding: 8px 0; font-size: 15px; font-weight: 500; co
 .logo { width: auto; height: auto; background: none; font-size: 19px; font-weight: 700; }
 .grid i::before { content: none; }
 .grid i svg { width: 32px; height: 32px; fill: none; stroke: #0b74e0; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.no-save [data-ics] { display: none; }
+.no-save [data-file] { display: none; }
 @media (min-width: 600px) { #demo { padding-top: 12px; line-height: 1.4; } }

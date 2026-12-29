@@ -1,5 +1,6 @@
 const TEAM = (() => {
   const RULES = {
+    'ksae-baja-2027': { tbd: true }, 'ksae-formula-2027': { tbd: true }, 'ksae-emobility-2027': { tbd: true },
     'hmg-autonomous-2027': { max: 5, also: '지도교수 1명이 따로 필요해요.' },
     'deepx-npu-2027': { max: 5, solo: true },
     'ask-2027-t1': { max: 6 },
@@ -10,21 +11,26 @@ const TEAM = (() => {
   };
   const ROLES = {
     code: ['코딩', ['programming']], ai: ['AI 모델', ['ai-ml']], car: ['차량·제어', ['vehicle', 'robot-control']],
-    board: ['회로·보드', ['embedded', 'circuit-design', 'semiconductor', 'rf-antenna']], cad: ['설계·제작', ['cad', 'manufacturing']],
+    board: ['회로·보드', ['embedded', 'circuit-design', 'semiconductor', 'rf-antenna']], cad: ['설계·제작', ['cad', 'cae', 'manufacturing']],
     write: ['논문·자료 조사', ['research-writing']], en: ['영어 자료', ['english']], measure: ['측정·실험', ['measurement']],
     video: ['영상 제작', ['content']], idea: ['아이디어 조사', []], doc: ['발표·문서', []]
   };
+  const SHORT = { 'hmg-autonomous-2027': '자율주행', 'deepx-npu-2027': 'DEEPX', 'ask-2027-t1': 'AI 사이언스', 'ieee-cas-sdc-2027': 'IEEE CASS', 'ieee-aps-sdc-2027': 'IEEE AP-S', 'asme-msec-2027': 'ASME', 'kriss-shortform-2027': 'KRISS', 'chest-idea-2027': '사랑의열매', 'jindo-aisong-2027': 'AI 노래', 'ksae-baja-2027': 'Baja', 'ksae-formula-2027': 'Formula', 'ksae-emobility-2027': 'e-모빌리티' };
+  const short = (id) => SHORT[id] || '공개방';
   const EASY = ['idea', 'doc', 'video'];
   const SEED = {
     'hmg-autonomous-2027': [['s5', 'code', { car: null, ai: null }, [2, 5]], ['s1', 'ai', { car: null, code: null }, [1, 3]], ['s3', 'code', { car: 's2' }, [2, 4]]],
     'deepx-npu-2027': [['s3', 'board', { ai: null, car: null }, [2, 6]], ['s2', 'car', { code: null }, [5, 6]]],
-    'ask-2027-t1': [['s5', 'ai', { write: null, board: null }, [3, 5]]],
-    'ieee-cas-sdc-2027': [['s5', 'board', { en: null, doc: null }, [2, 4]]],
-    'ieee-aps-sdc-2027': [['s1', 'doc', { board: null, en: null }, [1, 4]]],
-    'asme-msec-2027': [['s2', 'cad', { doc: null, en: null }, [2, 6]]],
+    'ask-2027-t1': [['s5', 'ai', { write: null, board: null }, [3, 5]], ['s3', 'board', { ai: null, write: null }, [2]]],
+    'ieee-cas-sdc-2027': [['s5', 'board', { en: null, doc: null }, [2, 4]], ['s3', 'board', { en: null, doc: null }, [6]]],
+    'ieee-aps-sdc-2027': [['s1', 'doc', { board: null, en: null }, [1, 4]], ['s3', 'board', { en: null, doc: null }, [2, 5]]],
+    'asme-msec-2027': [['s2', 'cad', { doc: null, en: null }, [2, 6]], ['s1', 'doc', { cad: null, en: null }, [4]]],
     'kriss-shortform-2027': [['s7', 'video', { idea: null, doc: null }, [2, 4]], ['s3', 'measure', { video: null }, [6]]],
     'chest-idea-2027': [['s8', 'idea', { doc: null, video: null }, [1, 4]], ['s6', 'doc', { idea: null }, [2, 3]]],
-    'jindo-aisong-2027': [['s7', 'video', { idea: null, doc: null }, [5]]]
+    'jindo-aisong-2027': [['s7', 'video', { idea: null, doc: null }, [5]], ['s6', 'idea', { video: null }, [3, 6]]],
+    'ksae-baja-2027': [['s2', 'cad', { car: null, doc: null }, [2, 6]], ['s1', 'car', { cad: null }, [5]]],
+    'ksae-formula-2027': [['s3', 'car', { cad: null, doc: null }, [4, 6]], ['s2', 'cad', { car: null }, [2, 5]]],
+    'ksae-emobility-2027': [['s5', 'board', { car: null, doc: null }, [2, 5]], ['s2', 'car', { board: null }, [6]]]
   };
   const seed = () => Object.entries(SEED).flatMap(([act, l]) => l.map(([host, role, want, days], i) => ({ id: `${act}-${i}`, act, days, slots: [{ role, who: host }, ...Object.entries(want).map(([r, who]) => ({ role: r, who }))], demo: true })));
   const people = (r) => r.slots.map((x) => x.who).filter(Boolean);
@@ -36,7 +42,7 @@ const TEAM = (() => {
   const AXES = { research: '연구·학술', project: '실무프로젝트', tools: '전문도구', cert: '자격·인증', global: '글로벌역량' };
   const POINTS = { research: [30, { lab: 30, paper: 35 }], project: [35, { intern: 30, club: 20, contest: 25 }], cert: [30, { cert: 40, training: 30 }], global: [35, { language: 55 }] };
   const before = (s) => s.enroll_date > TODAY, label = (x) => DATA.labels['skill:' + x];
-  const rule = (a) => (/팀|명/.test(a.eligibility || '') ? RULES[a.id] : null) || null;
+  const rule = (a) => { const r = RULES[a.id]; return r && (r.tbd || /팀|명/.test(a.eligibility || '')) ? r : null; };
 
   function axes(s) {
     const out = { tools: before(s) ? null : { 1: 55, 2: 70, 3: 85, 4: 95 }[s.year] };
@@ -79,5 +85,5 @@ const TEAM = (() => {
     for (const g of plan.stages) g.tasks.forEach((t, n) => { const k = `${g.no}-${n}`, auto = TOGETHER.test(t) ? 'all' : ids[i++ % ids.length]; out[k] = roles[k] === 'all' || ids.includes(roles[k]) ? roles[k] : auto; });
     return out;
   }
-  return { rule, seed, people, full, meet, roles, roleName, lack, best, owners };
+  return { rule, short, seed, people, full, meet, roles, roleName, lack, best, owners };
 })();

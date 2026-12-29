@@ -19,6 +19,7 @@ const I = {
   face: svg('<circle cx="12" cy="12" r="12" fill="#9cc6ec"/><circle cx="12" cy="8.700" r="3.100" fill="#fff"/><ellipse cx="12" cy="16" rx="6" ry="3" fill="#fff"/>', 'class="face"'),
   send: line('<path d="M12 20V5M5.500 11L12 4.500 18.500 11" stroke-width="2.200"/>'),
   tv: svg('<circle cx="12" cy="12" r="12" fill="#6fd8e8"/><rect x="7" y="8" width="10" height="8" rx="2.500" fill="none" stroke="#fff" stroke-width="1.200"/><path d="M10.500 6.500L12 8l1.500-1.500" fill="none" stroke="#fff" stroke-width="1.200"/><g fill="#fff"><circle cx="9.800" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="14.200" cy="12" r=".7"/></g>'),
+  team: svg('<circle cx="12" cy="12" r="12" fill="#7fb8f5"/><g fill="#fff"><circle cx="9" cy="9.8" r="2.2"/><circle cx="15.4" cy="10.300" r="1.800"/><path d="M4.900 16.600a4.100 3.600 0 0 1 8.200 0z M14 16.600a5 5 0 0 0-1-3.200 3.600 3.200 0 0 1 6 3.200z"/></g>'),
   ai: svg('<circle cx="12" cy="12" r="12" fill="#e4f0ff"/><path d="M12 5.500l1.700 4.800 4.800 1.700-4.800 1.700L12 18.500l-1.700-4.800L5.500 12l4.800-1.700z" fill="#0f7bec"/>'),
   biskit: (g, b, r = 2.6) => svg(`<path d="M3.500 12L9 6M3.500 12L9 18M9 6l6 6M9 18l6-6M9 12l6-6M9 12l6 6M15 6l5.500 6M15 18l5.500-6" stroke="${b}" stroke-width="1.100" fill="none"/>` +
     [[3.5, 12, g], [9, 6, g], [9, 18, g], [15, 12, g], [9, 12, b], [15, 6, b], [15, 18, b], [20.5, 12, b]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join(''))
@@ -98,13 +99,22 @@ const V = {
       }).join('')}</tr>`).join('')}</tbody></table>`;
   },
   chat() {
-    const ai = st.room === 'ai', c = COURSES[st.room];
-    const tile = (k, icon, name) => `<button class="room" data-room="${k}" aria-pressed="${String(st.room) === String(k)}">${icon}<span>${name}</span></button>`;
-    return head('2026년 겨울학기', { right: inert(I.find, '검색') }) + `<div class="rooms">${tile('ai', I.ai, '금오 AI')}${courses().map((n, i) => tile(i, I.tv, n)).join('')}</div>`
+    const crews = rooms().filter((r) => roomOf(r.act)?.id === r.id), crew = crews.find((r) => 't:' + r.act === st.room), ai = !crew && !COURSES[st.room], c = COURSES[st.room];
+    const tile = (k, icon, name) => `<button class="room" data-room="${k}" aria-pressed="${k === 'ai' ? ai : String(st.room) === String(k)}">${icon}<span>${name}</span></button>`;
+    return head('2026년 겨울학기', { right: inert(I.find, '검색') }) + `<div class="rooms">${tile('ai', I.ai, '금오 AI')}${crews.map((r) => tile('t:' + r.act, I.team, esc(TEAM.short(r.act) + ' 팀'))).join('')}${courses().map((n, i) => tile(i, I.tv, n)).join('')}</div>`
       + (ai ? `<div class="bots">${inert(I.menu, '금오 AI 메뉴').replace('side r', 'side')}<button data-bots>${esc(st.bot)} ${line('<path d="M6 9l6 6 6-6"/>')}</button><button class="side" data-newtalk aria-label="새 채팅">${line('<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.500 3.500l2 2L12 14l-3 1 1-3z"/>')}</button></div>
       <div id="talk" role="log">${talks()}</div>
       <form id="talker"><input name="q" type="text" maxlength="100" autocomplete="off" enterkeyhint="send" placeholder="메시지를 입력하세요." aria-label="금오 AI에게 보낼 메시지"><button type="submit" aria-label="보내기">${I.send}</button></form>`
+        : crew ? `<button class="line" data-go="crew-${esc(crew.act)}">${I.face}<span>팀 채팅방 (${TEAM.people(crew).length})</span><small>${TODAY}</small></button><p class="info">공개방에 참여해서 생긴 채팅방이에요. 시연용이라 이 기기 안에서만 이어져요.</p>`
         : `<button class="line" data-go="room-${st.room}">${I.face}<span>단체수강생방</span><small>${TODAY}</small></button><p class="info">${esc(c)}은 시연용으로 만든 가상 과목이고, 채팅 내용은 없습니다.</p>`);
+  },
+  crew(id) {
+    const r = roomOf(id), a = rec(id)?.activity; if (!r || !a) return head('팀 채팅방', { back: 1 }) + '<p class="empty">참여한 방이 없습니다.</p>';
+    const hello = (x, i) => (x.who === st.me.id ? '' : says(x.who, i ? `안녕하세요, ${esc(ownerName(x.who))}입니다. ${esc(TEAM.roleName(x.role))} 역할을 맡을게요.` : `안녕하세요, 방장 ${esc(ownerName(x.who))}입니다. 저는 ${esc(TEAM.roleName(x.role))} 역할이에요. 회의는 ${wdays(r.days)}에 해요.`, true));
+    const says = (who, text, demo) => (who === st.me.id ? `<div class="mine">${text}</div>` : `<div class="says">${I.face}<div><b>${esc(ownerName(who))}${demo ? '<em>예시</em>' : ''}</b><p>${text}</p></div></div>`);
+    return `<header class="top in"><button class="side l" data-back aria-label="뒤로">${I.back}</button>${I.face}<div><b>팀 채팅방 (${TEAM.people(r).length})</b><small>${esc(a.title)}</small></div></header>
+      <div class="crew" role="log"><p class="sys">시연용 채팅방이에요. 인사말은 예시이고, 실제로 보내지지 않아요.</p>${r.slots.map((x, i) => (x.who ? `<p class="sys">${esc(ownerName(x.who))} 님이 ${i ? '들어왔어요' : '방을 만들었어요'} · ${esc(TEAM.roleName(x.role))}</p>${hello(x, i)}` : '')).join('')}${TEAM.people(r).length < 2 ? '<p class="sys">다른 학생이 참여하면 여기에서 이야기할 수 있어요.</p>' : ''}${(r.talk || []).map((m) => says(m.who, esc(m.text))).join('')}</div>
+      <form id="crewer"><input name="q" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="메시지를 입력하세요." aria-label="팀 채팅방에 보낼 메시지"><button type="submit" aria-label="보내기">${I.send}</button></form>`;
   },
   room(k) {
     return `<header class="top in"><button class="side l" data-back aria-label="뒤로">${I.back}</button>${I.face}<div><b>단체수강생방</b><small>${esc(COURSES[k] || COURSES[0])}</small></div></header><p class="hush">시연용 화면이라 메시지가 없습니다.</p>`;
@@ -178,7 +188,7 @@ const V = {
       ${safe ? `<p style="margin-top:14px;font-size:14px"><a href="${esc(a.source_url)}" target="_blank" rel="noopener">공고 원문 열기</a></p>` : ''}
       ${ASK.closed(a) ? '<p class="note" style="margin-top:16px">대학생 대상이고 이번 접수는 입학 전에 끝납니다. 입학한 뒤 다음 공고를 확인해 주세요.</p>' : ''}
       ${a.verified_at ? `<p class="fine">${md(a.verified_at)}에 확인한 내용입니다.</p>` : ''}</div>
-      ${past(a) || ASK.closed(a) ? '' : `<div class="foot"><button class="btn" data-go="plan-${esc(a.id)}">4단계 계획 보기</button></div>`}`;
+      ${past(a) || ASK.closed(a) ? '' : `<div class="foot${TEAM.rule(a) ? ' btns' : ''}">${TEAM.rule(a) ? `<button class="btn sub" style="flex-basis:120px" data-go="team-${esc(a.id)}">${roomOf(a.id) ? '우리 방 보기' : '팀원 찾기'}</button>` : ''}<button class="btn" data-go="plan-${esc(a.id)}">4단계 계획 보기</button></div>`}`;
   },
   plan(id) {
     const a = rec(id)?.activity, p = planOf(id);
@@ -206,7 +216,7 @@ const V = {
     const lead = clear.length ? `${clear.map((c) => `${c.label} ${md(c.start)}~${md(c.end)}`).join(', ')}은 비워 두었습니다.` : exam.length ? '' : `${goal.label} 전에는 시험 기간이 없습니다.`;
     const more = [rest.length > 3 ? '공휴일도 비워 두었습니다.' : rest.length ? `쉬는 날(${rest.join(', ')})도 비워 두었습니다.` : '', ...(p.notices || []).map((x) => x.replace(/\d{4}-\d\d-\d\d/g, md))].filter(Boolean);
     return head('4단계 계획', { back: 1 }) + `<div class="pad"><div class="tags"><span class="chip">${esc(KINDS[a.category] || a.category)}</span><span class="dday">${now > TODAY && a.deadline ? (now > a.deadline ? '마감' : now === a.deadline ? '오늘 마감' : `D-${gap(now, a.deadline)}`) : left(a)}</span></div><h2>${esc(a.title)}</h2><p class="host" style="margin-bottom:18px">${span(goal.date, goal.date)}${goal.date === a.deadline && a.deadline_time ? ' ' + esc(a.deadline_time) : ''} ${esc(goal.label)}${aim(a).estimated && !goal.label.includes('예상') ? '(예상)' : ''}에서 거꾸로 짠 일정</p>
-      ${st.mine === id || mate.length ? teamCard(id, a) : ''}${st.mine === id ? coach(id, a, p, done, now, who) : ''}
+      ${st.mine === id || mate.length ? teamCard(id, a) : TEAM.rule(a)?.tbd ? `<p style="margin:-6px 0 14px"><button class="link" data-go="team-${esc(id)}">팀원 찾기</button></p>` : ''}${st.mine === id ? coach(id, a, p, done, now, who) : ''}
       ${lead ? `<p class="note${clear.length ? ' ex' : ''}">${esc(lead)}</p>` : ''}
       ${weeks > 32 ? `<details class="calbox"><summary>달력으로 보기(${weeks}주)</summary>` : ''}
       <div class="cal${weeks > 8 ? ' long' : ''}${p.when ? ' byday' : ''}"${p.when ? '' : ' role="img" aria-label="단계별 일정 달력"'}>${[...WD].map((w) => `<b>${w}</b>`).join('')}${cells}</div>
@@ -241,11 +251,12 @@ const V = {
   },
   team(id) {
     const a = rec(id)?.activity, r = a && !past(a) && !ASK.closed(a) && TEAM.rule(a);
-    if (!r) return head('공개방', { back: 1 }) + '<p class="empty">팀 참가를 공고에서 확인한 대회에서만 방을 열 수 있습니다.</p>';
+    if (!r) return head('공개방', { back: 1 }) + `<p class="empty">${a && ASK.closed(a) ? '대학생 대상이고 이번 접수는 입학 전에 끝나서 참여할 수 없습니다.' : a && past(a) ? '이미 끝난 활동입니다.' : '팀으로 나갈 수 있다고 확인된 활동에서만 방을 열 수 있습니다.'}</p>`;
+    const elig = r.tbd ? '인원과 자격: 공지 전' : `공고의 자격: ${esc(a.eligibility)}`;
     const list = roomsOf(id), mine = roomOf(id), dates = picksOf(id)?.filter((d) => d >= clock(id)), size = (x) => `${TEAM.people(x).length}/${x.slots.length}명`;
-    const top = head('공개방', { back: 1 }) + `<div class="pad"><h2>${esc(a.title)}</h2><p class="host" style="margin-bottom:16px">공고의 자격: ${esc(a.eligibility)}</p>`, end = r.also ? `<p class="fine" style="margin-top:14px">${esc(r.also)}</p>` : '';
+    const top = head('공개방', { back: 1 }) + `<div class="pad"><h2>${esc(a.title)}</h2><p class="host" style="margin-bottom:16px">${elig}</p>${r.tbd ? '<p class="note">2026년 대회는 팀으로 열렸어요. 올해 인원과 자격은 아직 공지 전이라, 공지가 나오면 꼭 확인해 주세요.</p>' : ''}`, end = r.also ? `<p class="fine" style="margin-top:14px">${esc(r.also)}</p>` : '';
     const seats = (x, join) => x.slots.map((y, i) => `<p>${y.who ? I.face : '<i class="seat"></i>'}<b>${esc(y.who ? ownerName(y.who) : '빈자리')}</b>${esc(TEAM.roleName(y.role))}${i ? '' : ' · 방장'}${join && !y.who ? `<button class="join" data-join="${esc(x.id)}" data-slot="${i}" aria-label="${esc(TEAM.roleName(y.role))} 역할로 참여하기">참여하기</button>` : ''}</p>`).join('');
-    if (mine) return top + `<section class="mates party"><h3>${mine.slots[0].who === st.me.id ? '내가 만든 방' : `${esc(ownerName(mine.slots[0].who))} 님의 방`}<em>${size(mine)}</em></h3><small>회의 ${wdays(mine.days)}</small>${seats(mine)}<small style="margin-top:10px">${TEAM.full(mine) ? '정원이 차서 방이 마감됐어요.' : '빈자리의 역할을 보고 다른 학생이 참여할 수 있어요.'}${r.min > TEAM.people(mine).length ? ` 공고 기준으로 ${r.min}명 이상이어야 해요.` : ''}</small><div class="btns" style="margin-top:12px"><button class="btn" data-go="plan-${esc(id)}">${mates(id).length ? '팀 계획 보기' : '계획 보기'}</button></div></section>
+    if (mine) return top + `<section class="mates party"><h3>${mine.slots[0].who === st.me.id ? '내가 만든 방' : `${esc(ownerName(mine.slots[0].who))} 님의 방`}<em>${size(mine)}</em></h3><small>회의 ${wdays(mine.days)}</small>${seats(mine)}<small style="margin-top:10px">${TEAM.full(mine) ? '정원이 차서 방이 마감됐어요.' : '빈자리의 역할을 보고 다른 학생이 참여할 수 있어요.'}${r.min > TEAM.people(mine).length ? ` 공고 기준으로 ${r.min}명 이상이어야 해요.` : ''}</small><div class="btns" style="margin-top:12px"><button class="btn" style="flex:1" data-go="plan-${esc(id)}">${mates(id).length ? '팀 계획 보기' : '계획 보기'}</button><button class="btn sub" style="flex:1;background:#fff" data-go="crew-${esc(id)}">팀 채팅방 가기</button></div></section>
       ${TEAM.full(mine) || !guest(id) ? '' : '<p class="fine"><button class="link" data-guest>시연: 다른 학생이 참여한 상황 보기</button></p>'}${end}<p class="fine" style="margin-top:8px"><button class="link" data-out>방에서 나가기</button></p></div>`;
     const best = TEAM.best(list, st.me, dates), open = list.filter((x) => !TEAM.full(x) && x !== best?.room), done = list.filter(TEAM.full);
     const card = (x, extra = '') => `<section class="mates party${TEAM.full(x) ? ' shut' : ''}">${extra}<h3>${esc(ownerName(x.slots[0].who))} 님의 방<em>${TEAM.full(x) ? '마감 ' : ''}${size(x)}</em></h3><small>회의 ${wdays(x.days)}</small>${seats(x, !TEAM.full(x))}</section>`;
@@ -265,7 +276,7 @@ const V = {
       <h3>구하는 역할</h3><p class="opts">${all.filter((k) => k !== f.role).map((k) => chip('want', k, f.want.includes(k), esc(TEAM.roleName(k)), too && !f.want.includes(k))).join('')}</p>
       ${tip.length ? `<p class="hint"><b>${esc(tip.map(TEAM.roleName).join(', '))}</b> 역할을 구하면 좋아요. ${esc(nick(st.me))} 님이 아직 배우지 않은 쪽이에요. <small>이 안내는 내 화면에만 보여요.</small></p>` : ''}
       <h3>회의 요일</h3><p class="opts wk">${[...WD].map((w, i) => chip('wd', i, f.days.includes(i), w)).join('')}</p>${can ? `<p class="fine">내가 활동하기로 고른 요일은 ${wdays(can)}이에요.</p>` : ''}
-      <p class="fine" style="margin-top:16px">다른 학생에게는 내 이름, 역할, 회의 요일만 보여요.${r.also ? ' ' + esc(r.also) : ''}</p></div>
+      <p class="fine" style="margin-top:16px">다른 학생에게는 내 이름, 역할, 회의 요일만 보여요.${r.also ? ' ' + esc(r.also) : ''}${r.tbd ? ' 올해 인원과 자격은 아직 공지 전이에요.' : ''}</p></div>
       <div class="foot pickbar"><p role="status">${ok ? `정원 ${n}명 · 회의 ${wdays([...f.days].sort())}` : '맡을 역할, 구하는 역할, 회의 요일을 골라 주세요.'}${r.min > n ? ` · 공고 기준 ${r.min}명 이상` : ''}</p><button class="btn" data-open${ok ? '' : ' disabled'}>방 열기</button></div>`;
   }
 };
@@ -399,6 +410,20 @@ function botSheet() {
   $('#sheet').hidden = false;
 }
 
+function calPlan(id) {
+  const p = { goal: aim(rec(id).activity), ...planOf(id) }, team = mates(id), own = team.length && TEAM.owners(p, [st.me.id, ...team.map((s) => s.id)], teamOf(id).roles);
+  return own ? { ...p, stages: p.stages.map((g) => ({ ...g, tasks: g.tasks.map((t, i) => `${t} (${ownerName(own[`${g.no}-${i}`])})`) })) } : p;
+}
+function calSheet(id) {
+  const l = MOCK.events(rec(id).activity, calPlan(id));
+  $('#sheet').innerHTML = `<div role="dialog" aria-label="구글 캘린더에 추가"><header class="bothead"><h2>구글 캘린더에 추가</h2><button data-close aria-label="닫기">${line('<path d="M6 6l12 12M18 6L6 18"/>')}</button></header>
+    <p class="fine" style="margin:2px 0 8px">누르면 날짜가 채워진 구글 캘린더가 열려요. 거기에서 저장을 누르면 돼요. 인터넷과 구글 로그인이 필요해요.</p>
+    <div class="gcal">${l.map((e) => `<a href="${esc(e.url)}" target="_blank" rel="noopener"><span><small>${span(e.from, e.to)}</small>${esc(e.title)}</span><b>추가</b></a>`).join('')}</div>
+    <p class="fine" style="margin-top:12px">한꺼번에 넣고 싶거나 아이폰 캘린더를 쓰면 <button class="link" data-file>파일로 저장</button></p></div>`;
+  $('#sheet').hidden = false;
+}
+document.addEventListener('click', (e) => { const a = e.target.closest('.gcal a'); if (a) { a.classList.add('seen'); a.querySelector('b').textContent = '열어 봄'; } });
+
 let hold;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(hold); hold = setTimeout(() => el.classList.remove('on'), 2200); }
 const route = () => { const [n, id] = location.hash.slice(1).match(/^([^-]*)-?(.*)$/).slice(1); return [V[n] ? n : 'lock', id && decodeURIComponent(id)]; };
@@ -418,12 +443,13 @@ async function draw() {
   if (turn !== st.draw) return;
   const same = last === location.hash, y = view.scrollTop;
   view.innerHTML = V[n](id);
-  view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['ask', 'act', 'plan', 'days', 'team', 'make', 'room'].includes(n) ? ' enter' : '');
+  view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['ask', 'act', 'plan', 'days', 'team', 'make', 'crew', 'room'].includes(n) ? ' enter' : '');
   view.scrollTop = same ? y : 0;
   if (n === 'plan' && st.jump) { view.scrollTop = view.querySelector('.cal').offsetTop - 80; st.jump = false; } // 날짜를 고른 직후에는 채워진 달력부터 보여준다
+  if (n === 'crew') view.scrollTop = view.scrollHeight;
   if (n === 'ask' && st.chat.length > 1 && !same) view.scrollTop = view.scrollHeight;
   last = location.hash;
-  $('#tabs').hidden = ['lock', 'ask', 'act', 'plan', 'days', 'team', 'make', 'room'].includes(n);
+  $('#tabs').hidden = ['lock', 'ask', 'act', 'plan', 'days', 'team', 'make', 'crew', 'room'].includes(n);
   $('#tabs').innerHTML = TABS.map(([k, t, i]) => `<button data-go="${k}"${k === n ? ' aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('');
 }
 
@@ -448,7 +474,7 @@ document.addEventListener('click', async (e) => {
   else if ('ask' in d) ask(d.ask);
   else if ('talk' in d) talk(d.talk);
   else if ('hand' in d) { if (!st.chat.length) st.chat.push(ASK.hello()); await ask(d.hand); go('ask'); }
-  else if ('room' in d) { st.room = d.room === 'ai' ? 'ai' : +d.room; draw(); }
+  else if ('room' in d) { st.room = /^\d+$/.test(d.room) ? +d.room : d.room; draw(); }
   else if ('newtalk' in d) { st.talk = []; draw(); }
   else if ('bots' in d) botSheet();
   else if ('bot' in d) { st.bot = d.bot; $('#sheet').hidden = true; draw(); }
@@ -457,14 +483,14 @@ document.addEventListener('click', async (e) => {
   else if ('sheet' in d) sheet();
   else if ('student' in d) { await choose(st.students.find((s) => s.id === d.student)); $('#sheet').hidden = true; go('lock'); }
   else if ('alone' in d) { setTeam(id, { skip: true }); draw(); }
-  else if ('join' in d) { if (!sit(id, d.join, +d.slot, st.me.id)) return; await joined(id); toast(`${ownerName(roomOf(id).slots[0].who)} 님의 방에 참여했어요.`); draw(); scrollTop(); }
+  else if ('join' in d) { if (!sit(id, d.join, +d.slot, st.me.id)) return; await joined(id); toast(`${ownerName(roomOf(id).slots[0].who)} 님의 방에 참여했어요. 채팅방도 생겼어요.`); draw(); scrollTop(); }
   else if ('guest' in d) { const s = guest(id), r = roomOf(id); sit(id, r.id, r.slots.findIndex((x) => !x.who), s.id); toast(`${nick(s)} 님이 참여했어요.`); draw(); }
   else if ('out' in d) { store.set('rooms', leave(rooms(), id, st.me.id)); setTeam(id, { roles: {}, meet: null }); toast('방에서 나왔어요.'); draw(); scrollTop(); }
   else if ('role1' in d) { st.form.role = d.role1; st.form.want = st.form.want.filter((x) => x !== d.role1); draw(); }
   else if ('want' in d || 'wd' in d) { const k = 'want' in d ? 'want' : 'days', v = 'want' in d ? d.want : +d.wd, l = st.form[k]; st.form[k] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v]; draw(); }
   else if ('open' in d) {
     const f = st.form; store.set('rooms', [...leave(rooms(), id, st.me.id), { id: `my-${st.me.id}-${id}`, act: id, days: [...f.days].sort(), slots: [{ role: f.role, who: st.me.id }, ...f.want.map((role) => ({ role, who: null }))] }]);
-    st.form = null; await joined(id); toast('방을 열었어요.'); if (st.moved) history.back(); else go('team-' + encodeURIComponent(id));
+    st.form = null; await joined(id); toast('방을 열었어요. 채팅방도 생겼어요.'); if (st.moved) history.back(); else go('team-' + encodeURIComponent(id));
   }
   else if ('role' in d) { e.preventDefault(); const ids = ['all', st.me.id, ...mates(id).map((s) => s.id)], cur = TEAM.owners(planOf(id), ids.slice(1), teamOf(id).roles)[d.role]; setTeam(id, { roles: { ...teamOf(id).roles, [d.role]: ids[(ids.indexOf(cur) + 1) % ids.length] } }); draw(); }
   else if ('coach' in d) coachDo(d.coach, id);
@@ -488,14 +514,15 @@ document.addEventListener('click', async (e) => {
   else if ('meet' in d) { setTeam(id, { meet: d.meet === '' ? null : +d.meet }); draw(); }
   else if ('start' in d) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); toast('비스킷 탭 맨 위에 담았어요.'); st.sel = null; st.from = id; go('days-' + encodeURIComponent(id)); }
   else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); store.set('clock-' + s.id, null); DATA.activities.forEach((a) => { store.set(`done-${s.id}-${a.id}`, []); store.set(`again-${s.id}-${a.id}`, null); store.set(`team-${s.id}-${a.id}`, null); store.set(`days-${s.id}-${a.id}`, null); }); }); store.set('rooms', null); st.fail = null; const r = await API.reset(); st.mine = st.extra = null; st.chat = []; st.talk = []; toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
-  else if ('ics' in d) {
+  else if ('ics' in d) calSheet(id);
+  else if ('file' in d) {
     try {
-      const one = rec(id).activity, own = mates(id).length && TEAM.owners(planOf(id), [st.me.id, ...mates(id).map((s) => s.id)], teamOf(id).roles), full = { goal: aim(one), ...planOf(id) }, named = own ? { ...full, stages: full.stages.map((g) => ({ ...g, tasks: g.tasks.map((t, i) => `${t} (${ownerName(own[`${g.no}-${i}`])})`) })) } : full, blob = own || store.get(againKey(id)) ? new Blob([MOCK.ics(one, st.me, named)], { type: 'text/calendar;charset=utf-8' }) : await API.ics(st.me, one);
-      await saveFile('nudge-plan.ics', blob);
+      const blob = mates(id).length || store.get(againKey(id)) ? new Blob([MOCK.ics(rec(id).activity, st.me, calPlan(id))], { type: 'text/calendar;charset=utf-8' }) : await API.ics(st.me, rec(id).activity);
+      await saveFile('nudge-plan.ics', blob); toast('받은 파일을 열면 캘린더에 들어가요.');
     } catch { toast('일정 파일을 만들지 못했습니다.'); }
   } else if ('no' in d) toast('시연용 화면이라 이 메뉴는 열리지 않습니다.');
 });
-document.addEventListener('submit', (e) => { e.preventDefault(); const f = e.target.elements.q, q = f.value; f.value = ''; if (e.target.id === 'talker') talk(q); else ask(q); });
+document.addEventListener('submit', (e) => { e.preventDefault(); const f = e.target.elements.q, q = f.value; f.value = ''; if (e.target.id === 'crewer') crewSay(q.trim()); else if (e.target.id === 'talker') talk(q); else ask(q); });
 document.addEventListener('change', (e) => {
   const t = e.target.dataset?.task; if (!t) return;
   const k = doneKey(route()[1]), v = new Set(store.get(k) || []);
@@ -506,6 +533,11 @@ document.addEventListener('change', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#sheet').hidden = true; });
 window.addEventListener('hashchange', () => { st.moved = true; $('#sheet').hidden = true; draw(); });
 
+function crewSay(text) {
+  const r = roomOf(route()[1]); if (!text || !r) return;
+  store.set('rooms', rooms().map((x) => (x.id === r.id ? { ...x, talk: [...(x.talk || []), { who: st.me.id, text }] } : x)));
+  draw().then(() => $('#crewer input')?.focus({ preventScroll: true }));
+}
 async function joined(id) { setTeam(id, { roles: {}, meet: null, skip: false }); if (!st.mine) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); } }
 const scrollTop = () => { $('#view').scrollTop = 0; window.scrollTo(0, 0); };
 

@@ -163,6 +163,16 @@ const MOCK = (() => {
     return out.length ? out : [[g.start, g.end]];
   }
 
+  // 구글 캘린더에 하나씩 넣을 일정: 날짜를 고른 계획은 할 일마다 이어진 날끼리 묶고(고르지 않은 날은 넣지 않는다), 아니면 단계 기간대로.
+  function events(a, p) {
+    const out = [];
+    for (const g of p.stages) {
+      if (!p.when) { for (const [from, to] of parts(g, p.avoided)) out.push({ from, to, title: `${g.no}단계 ${g.title}`, text: g.tasks.join('\n') }); continue; }
+      g.tasks.forEach((t, i) => { let run; for (const d of [...(p.when[`${g.no}-${i}`] || [])].sort()) { if (run && plus(run.to, 1) === d) run.to = d; else out.push(run = { from: d, to: d, title: t, text: `${g.no}단계 ${g.title}` }); } });
+    }
+    out.push({ from: p.goal.date, to: p.goal.date, title: p.goal.label, text: a.source_url || '' });
+    return out.sort((x, y) => (x.from < y.from ? -1 : x.from > y.from ? 1 : 0)).map((e) => ({ ...e, url: 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${e.title} · ${a.title}`, dates: `${e.from.replace(/-/g, '')}/${plus(e.to, 1).replace(/-/g, '')}`, details: e.text }) }));
+  }
   function ics(a, s, p = plan(a, s)) {
     const n = (x) => x.replace(/-/g, ''), t = (x) => x.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), enc = new TextEncoder();
     // RFC 5545: 한 줄은 75바이트까지, 넘으면 다음 줄을 공백으로 시작한다.
@@ -173,5 +183,5 @@ const MOCK = (() => {
       ...(p.when ? p.stages.flatMap((g) => [...new Set(g.tasks.flatMap((_, i) => p.when[`${g.no}-${i}`] || []))].sort().map((d) => { const l = g.tasks.filter((_, i) => p.when[`${g.no}-${i}`]?.includes(d)); return ev(`${a.id}-${g.no}-${n(d)}`, d, d, `${l[0]}${l.length > 1 ? ` 외 ${l.length - 1}개` : ''} · ${a.title}`, l.join('\n')); })).flat() : p.stages.flatMap((g) => parts(g, p.avoided).flatMap(([from, to]) => ev(`${a.id}-${g.no}-${n(from)}`, from, to, `${g.no}단계 ${g.title} · ${a.title}`, g.tasks.join('\n'))))),
       ...ev(`${a.id}-end`, p.goal.date, p.goal.date, `${p.goal.label} · ${a.title}`, a.source_url), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
   }
-  return { recommend, push, mileage, plan, ics };
+  return { recommend, push, mileage, plan, events, ics };
 })();
