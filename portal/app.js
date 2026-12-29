@@ -25,13 +25,14 @@ const guess = (a) => (a.events || []).find((e) => e.estimated)?.date; // 공개 
 const due = (a) => (past(a) ? '작년 사례' : a.status === 'always' ? '언제나 가능' : !a.deadline && guess(a) ? `${+guess(a).slice(5, 7)}월 예상` : !a.deadline && a.status_label ? a.status_label : dday(a.deadline));
 const web = (u) => (/^https?:\/\//.test(u || '') ? u : '');
 
-const S = { students: [], majors: [], student: null, draft: null, choice: null, cert: null, banner: null, answered: false, closed: false, diag: null, recs: null, pick: null, plan: null, month: null, key: '' };
+const S = { students: [], majors: [], student: null, draft: null, choice: null, cert: null, banner: null, answered: false, closed: false, diag: null, recs: null, pick: null, plan: null, month: null, key: '', act: null, actMsg: '' };
 const major = (id) => S.majors.find((m) => m.id === id) || S.majors[0];
 // 입학 전 학생은 학년 대신 "2027학번 입학 예정"으로 보여 준다.
 const entering = (s) => s.enroll_date > today && s.year === 1;
 const grade = (s) => (entering(s) ? `${s.admission_year}학번 입학 예정` : `${s.year}학년`);
 const draftKey = () => JSON.stringify(S.draft);
-const remember = () => { try { sessionStorage.setItem('nudge', JSON.stringify({ id: S.student.id, draft: S.draft, pick: S.pick })); } catch { /* 저장이 막혀도 시연은 계속된다 */ } };
+// 비스킷에서 읽은 활동은 창이 열려 있는 동안만 메모리에 두고 어디에도 저장하지 않는다.
+const remember = () => { try { sessionStorage.setItem('nudge', JSON.stringify({ id: S.student.id, draft: { ...S.draft, activities: undefined }, pick: S.pick })); } catch { /* 저장이 막혀도 시연은 계속된다 */ } };
 
 /* ---------- 포털 ---------- */
 const flight = `<svg class="flight" viewBox="0 0 220 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
@@ -201,8 +202,55 @@ function record() {
       <p class="fine">가상 학생의 기록이며 실제 BISKIT과 연결되어 있지 않습니다.</p></section>
     <section><fieldset><legend>해 본 경험을 모두 골라 주세요</legend><div class="exps">${EXPS.map(([k, t, s]) => `<label for="x-${k}"><input type="checkbox" id="x-${k}" value="${k}" ${d.experiences.includes(k) ? 'checked' : ''}><span>${t}<small>${s}</small></span></label>`).join('')}</div></fieldset></section>
   </div>
+  ${canRead() ? `<section class="bk" id="bk">${biskit()}</section>` : ''}
   <details><summary>점수를 계산하는 기준</summary><table><tbody>${AXES.map(([k, t]) => `<tr><th scope="row">${t}</th><td>${RULES[k]}</td></tr>`).join('')}</tbody></table></details>
   ${foot(['info', '이전'], ['analysis', '역량 분석 보기'])}`);
+}
+
+/* 비스킷 엑셀 올리기. 파일은 biskit.js가 브라우저 안에서 읽는다. */
+const canRead = () => !!API.classify && typeof BISKIT !== 'undefined';
+const NEED = 'unknown';
+function biskit() {
+  const list = S.draft.activities, r = S.act;
+  const file = (t) => `<label class="btn bk-file"><input type="file" id="bkFile" accept=".xls,.xlsx">${t}</label>`;
+  const msg = S.actMsg ? `<p class="bk-err" role="alert">${esc(S.actMsg)}</p>` : '';
+  if (!list || !r) return `<h3>비스킷 비교과 내역 올리기</h3>
+    <p>비스킷에서 내려받은 비교과 활동 내역 엑셀을 올리면 그동안 한 활동을 진단과 추천에 반영합니다. 올리지 않아도 다음 단계로 갈 수 있습니다.</p>
+    <div class="bk-drop">${file('엑셀 파일 고르기')}<span>또는 파일을 여기에 끌어다 놓으세요 (.xls, .xlsx)</span></div>${msg}
+    <p class="fine">활동 목록만 꺼내 계산에 쓰고 저장하지 않습니다. 이름, 학번, 생년월일은 어디로도 보내지 않으며, 새로고침하면 올린 내용이 사라집니다.</p>`;
+  const row = (x, i) => {
+    const a = list[i], v = !a.fields ? '' : a.fields.length ? a.fields[0] : '-';
+    const tags = [...(x.fields || []).map((k) => r.fields.find((f) => f.id === (k.id || k))?.label || k.label || k), ...(x.axes || []).map((k) => AXIS[k] || k)];
+    return `<li><div><b>${esc(a.title)}</b><small>${[a.year && `${a.year}학년도`, a.type, a.dept, a.mileage != null && `${num(a.mileage)} 마일리지`].filter(Boolean).map(esc).join(', ')}</small>
+      ${tags.length ? `<p class="bk-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}${x.reason && x.status !== 'used' ? `<small>${esc(x.reason)}</small>` : ''}</div>
+      <select id="bk-${i}" data-act="${i}" aria-label="${esc(a.title)} 분야"><option value="">${x.status === NEED ? '분야 고르기' : '자동 분류'}</option>${r.fields.map((f) => `<option value="${esc(f.id)}" ${v === f.id ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}<option value="-" ${v === '-' ? 'selected' : ''}>계산에서 빼기</option></select></li>`;
+  };
+  const of = (s) => r.items.map((x, i) => (x.status === s ? row(x, i) : '')).filter(Boolean), used = of('used'), need = of(NEED), skip = of('skipped');
+  return `<h3>비스킷 비교과 내역</h3>
+    <p class="bk-sum">활동 ${list.length}건을 읽어 <b>${used.length}건</b>을 진단과 추천에 반영합니다.</p>
+    <div class="bk-btns">${file('다른 파일 올리기')}<button class="undo" type="button" data-do="bkclear">올린 내용 지우기</button></div>${msg}
+    ${need.length ? `<h4>분야를 알 수 없는 활동 ${need.length}건</h4><p class="fine">분야를 고르면 바로 반영됩니다. 그대로 두면 계산에 쓰지 않습니다.</p><ul class="bk-list">${need.join('')}</ul>` : ''}
+    ${used.length ? `<h4>반영하는 활동 ${used.length}건</h4><p class="fine">분류가 맞지 않으면 바꿔 주세요.</p><ul class="bk-list">${used.join('')}</ul>` : ''}
+    ${skip.length ? `<details><summary>계산에서 뺀 활동 ${skip.length}건</summary><ul class="bk-list">${skip.join('')}</ul></details>` : ''}
+    <p class="fine">이름, 학번, 생년월일은 꺼내지 않았습니다. 활동 목록도 저장하지 않아 새로고침하면 사라집니다.</p>`;
+}
+// 여러 번 이어서 고쳐도 마지막 결과만 쓰고, 그 사이 학생이 바뀌면 버린다.
+let turn = 0;
+async function classify(get, focus) {
+  const me = ++turn, d = S.draft, box = $('#bk'); box.setAttribute('aria-busy', 'true'); S.actMsg = '';
+  const stale = () => me !== turn || d !== S.draft;
+  try {
+    const list = await get(); if (stale()) return;
+    let r;
+    try { r = await API.classify(list); } catch { throw Object.assign(new Error('활동을 분류하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'), { biskit: true }); }
+    if (stale()) return;
+    d.activities = list; S.act = r;
+  } catch (e) { if (stale()) return; S.actMsg = e.biskit ? e.message : '파일을 읽지 못했습니다. 비스킷에서 내려받은 엑셀인지 확인해 주세요.'; }
+  const now = $('#bk'); if (!now) return;
+  const open = $('details', now)?.open; now.innerHTML = biskit(); now.removeAttribute('aria-busy');
+  const off = $('details', now); if (off) off.open = !!open || off.contains($(focus)); // 방금 뺀 활동은 접힌 목록 안에 있어도 보이게 한다
+  $('#live').textContent = S.actMsg ? '' : $('.bk-sum', now)?.textContent || '';
+  $(focus)?.focus({ preventScroll: true });
 }
 
 /* ---------- 3단계 ---------- */
@@ -233,6 +281,7 @@ function analysis() {
       ${empty === '없음' || g.strengths?.length || g.gaps?.length ? `<dl class="sg"><div><dt>강점</dt><dd>${names(g.strengths).map(esc).join(', ') || empty}</dd></div><div><dt>먼저 보완할 점</dt><dd>${names(g.gaps).map(esc).join(', ') || empty}</dd></div></dl>` : ''}
     </section>
   </div>
+  ${g.activity_effects?.length || g.activity_interests?.length ? `<section class="bk-eff"><h3>올린 비교과 활동이 반영된 곳</h3><ul>${(g.activity_effects || []).map((x) => `<li><b>${esc(x.label)}${x.delta > 0 ? ` +${esc(x.delta)}` : ''}</b><span>${x.because.map(esc).join(', ')}</span></li>`).join('')}${(g.activity_interests || []).map((x) => `<li><b>관심 분야: ${esc(x.label)}</b><span>${x.because.map(esc).join(', ')}</span></li>`).join('')}</ul></section>` : ''}
   <h2 class="sub">지금 추천하는 활동</h2>
   <p class="lead">하나를 고르면 학사일정에 맞춘 준비 계획을 세워 드립니다.</p>
   ${items.length ? `<div class="recs" role="radiogroup" aria-label="추천 활동">${items.map((r, i) => { const a = r.activity || {}, on = r.activity_id === S.pick, u = web(a.source_url);
@@ -321,7 +370,7 @@ const answer = (type) => { if (S.banner && !S.answered) { S.answered = true; API
 function setStudent(id) {
   S.student = S.students.find((s) => String(s.id) === String(id)) || S.students[0];
   S.draft = structuredClone(S.student); S.draft.experiences ||= [];
-  S.banner = null; S.closed = false; S.pick = null; S.key = ''; S.plan = null; remember();
+  S.banner = null; S.closed = false; S.pick = null; S.key = ''; S.plan = null; S.act = null; S.actMsg = ''; remember();
 }
 const redraw = (id) => { remember(); info(); $('#' + id)?.focus(); };
 
@@ -336,6 +385,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'retry') route();
   if (act === 'revert') { S.draft.major_id = S.student.major_id; S.draft.year = S.student.year; redraw('major'); }
   if (act === 'nogpa') { S.draft.gpa = null; remember(); record(); $('#gpa').focus(); }
+  if (act === 'bkclear') { turn++; delete S.draft.activities; S.act = null; S.actMsg = ''; $('#bk').innerHTML = biskit(); $('#bkFile').focus(); }
   if (act === 'ics') {
     const b = e.target.closest('button'); b.disabled = true;
     try {
@@ -346,12 +396,20 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('input', (e) => { if (e.target.id === 'gpa') { S.draft.gpa = +e.target.value; $('#gpaOut').textContent = S.draft.gpa.toFixed(1); $('.gpa span').hidden = false; $('.undo')?.removeAttribute('hidden'); e.target.removeAttribute('aria-valuetext'); remember(); } });
 document.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.id === 'bkFile' && t.files[0]) { const f = t.files[0]; classify(() => BISKIT.read(f), '#bkFile'); }
+  if (t.dataset.act) classify(() => S.draft.activities.map((a, i) => { if (i !== +t.dataset.act) return a; const { fields, ...b } = a; return t.value ? { ...b, fields: t.value === '-' ? [] : [t.value] } : b; }), '#' + t.id);
   if (t.id === 'who') { answer('dismiss'); setStudent(t.value); if (location.hash && location.hash !== '#portal') location.hash = 'portal'; else route(false); }
   if (t.id === 'college') { S.draft.major_id = S.majors.find((m) => m.college === t.value).id; redraw('college'); }
   if (t.id === 'major') { S.draft.major_id = t.value; redraw('major'); }
   if (t.id === 'year') { S.draft.year = +t.value; redraw('year'); }
   if (t.id.startsWith('x-')) { S.draft.experiences = EXPS.map(([k]) => k).filter((k) => $('#x-' + k).checked); remember(); }
   if (t.name === 'pick') { S.pick = t.value; S.plan = null; remember(); $$('.recs article').forEach((a) => a.classList.toggle('on', $('input', a).checked)); }
+});
+// 칸 밖에 놓쳐도 브라우저가 파일을 열며 화면을 떠나지 않게 한다.
+for (const n of ['dragover', 'drop']) document.addEventListener(n, (e) => {
+  if (!$('#bk') || ![...e.dataTransfer.types].includes('Files')) return;
+  e.preventDefault(); $('.bk-drop')?.classList.toggle('on', n === 'dragover' && !!e.target.closest('#bk'));
+  const f = e.dataTransfer.files[0]; if (n === 'drop' && f && e.target.closest('#bk')) classify(() => BISKIT.read(f), '#bkFile');
 });
 const tip = (e) => {
   const p = e.target.closest?.('.pt'), box = $('.tip'); if (!box) return;

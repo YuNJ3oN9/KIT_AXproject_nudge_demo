@@ -1,0 +1,106 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Nudge AI//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:IDEC 신호처리 디지털 회로설계 준비 계획
+BEGIN:VEVENT
+UID:demo-idec-dsp-s1-0@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:1단계 신청 준비 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:모집 대상과 일정 확인\n계절수업이나 시간표와
+  겹치는지 보기\n공고: https://www.idec.or.kr/edu/apply/list/?campu
+ s=%EC%B6%A9%EB%B6%81%EB%8C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-s2-0@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:2단계 신청 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:신청서 작성해서 내기\n신청이 접수됐는지 확인
+ 하기\n공고: https://www.idec.or.kr/edu/apply/list/?campus=%EC%B6%A9%EB
+ %B6%81%EB%8C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-s3-0@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20270101
+SUMMARY:3단계 사전 학습 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:기초 내용 미리 보기\n배우고 싶은 점 적기\n공
+ 고: https://www.idec.or.kr/edu/apply/list/?campus=%EC%B6%A9%EB%B6%81%EB%8
+ C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-s3-1@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20270102
+DTEND;VALUE=DATE:20270103
+SUMMARY:3단계 사전 학습 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:기초 내용 미리 보기\n배우고 싶은 점 적기\n공
+ 고: https://www.idec.or.kr/edu/apply/list/?campus=%EC%B6%A9%EB%B6%81%EB%8
+ C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-s4-0@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:4단계 참여 준비 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:장소나 접속 방법 확인\n필요한 프로그램과 준
+ 비물 챙기기\n공고: https://www.idec.or.kr/edu/apply/list/?campus=%E
+ C%B6%A9%EB%B6%81%EB%8C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-off0@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:준비 쉬는 기간 · 신정
+DESCRIPTION:이 기간에는 할 일을 넣지 않았습니다.
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-m0@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261230
+SUMMARY:신청 마감 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:https://www.idec.or.kr/edu/apply/list/?campus=%EC%B6%A9%EB%B6%8
+ 1%EB%8C%80
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:신청 마감 · IDEC 신호처리 디지털 회로설계
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-m1@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:교육 시작 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:https://www.idec.or.kr/edu/apply/list/?campus=%EC%B6%A9%EB%B6%8
+ 1%EB%8C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-idec-dsp-m2@nudge-ai.example
+DTSTAMP:20261229T090136Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:교육 종료 · IDEC 신호처리 디지털 회로설계
+DESCRIPTION:https://www.idec.or.kr/edu/apply/list/?campus=%EC%B6%A9%EB%B6%8
+ 1%EB%8C%80
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

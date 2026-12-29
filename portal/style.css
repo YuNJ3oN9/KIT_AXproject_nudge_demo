@@ -154,6 +154,14 @@ details{margin-top:22px}summary{cursor:pointer;padding:8px 0;font-weight:600;col
 @media(min-width:861px) and (max-height:720px){.nudge ul{display:none}}
 @media(prefers-reduced-motion:reduce){.plane{animation:none}}
 ::view-transition-old(nudge),::view-transition-new(nudge){height:100%;object-fit:cover;object-position:top;overflow:clip}
+.bk{margin-top:30px;padding:22px 24px;border:1px solid var(--line);border-radius:12px}.bk h3{margin-top:0}.bk h4{margin:22px 0 0;font-size:16px}.bk[aria-busy]{opacity:.55;pointer-events:none}
+.bk-drop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;padding:18px;border:2px dashed var(--line);border-radius:10px;color:var(--mute);font-size:15px}.bk-drop.on{border-color:var(--blue);background:#e5f0fc}
+.bk-file{position:relative;cursor:pointer}.bk-file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.bk-file:focus-within{outline:3px solid var(--orange);outline-offset:2px}
+.bk-err{margin-top:12px;color:var(--rust);font-weight:700}.bk-btns{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px}
+.bk-list li{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.bk-list{margin-top:10px}.bk-list b,.bk-list small{display:block;overflow-wrap:anywhere}.bk-list small{font-size:14px;color:var(--mute)}.bk-list select{width:100%;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:15px}
+.bk-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.bk-tags span{padding:2px 9px;border-radius:6px;background:var(--soft);font-size:13px;font-weight:600}
+.bk-eff{margin-top:26px}.bk-eff li{display:grid;grid-template-columns:210px minmax(0,1fr);gap:4px 16px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+@media(max-width:860px){.bk{padding:18px 16px}.bk-list li,.bk-eff li{grid-template-columns:minmax(0,1fr)}}
 
 /* 링크 판: 실제 포털로 오해하지 않도록 안내 띠를 크게, 항상 보이게 둔다 */
 .demo{position:sticky;top:0;z-index:20;padding:10px 24px;background:#ffd84d;color:#1d1603;font-size:15px;border-bottom:2px solid #1d1603;view-transition-name:demo}
