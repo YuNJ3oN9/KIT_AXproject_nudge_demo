@@ -6,7 +6,7 @@ const API = (() => {
   return {
     start: async () => true, isLive: () => true, source: () => 'live', students: async () => DATA.students,
     picked: async () => null, pick: async () => {}, reset: async () => ({ ok: true }),
-    mileage: async (s) => MOCK.mileage(s),
+    mileage: async (s) => MOCK.mileage(s), diagnose: async (s) => DATA.diag[s.id],
     async push(s) {
       const { copies, ...p } = DATA.push[s.id];
       return copies ? { ...card(p), ...copies[DATA.students.indexOf(s) % copies.length], impression_id: null } : { ...p, activity: null };

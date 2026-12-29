@@ -142,6 +142,7 @@ const V = {
       const now = clock(mine), c = planOf(mine)?.stages && COACH.check(planOf(mine), store.get(doneKey(mine)) || [], now);
       html += `<section class="sec" style="padding-top:22px"><header><h2>준비 중인 활동</h2></header><button class="card row" style="padding:16px 20px" data-go="plan-${esc(mine)}">${dateBox(when(saved.activity), true)}<div><strong>${esc(saved.activity.title)}</strong><small>${all ? `할 일 ${all}개 가운데 ${done}개 완료` : '계획 이어서 보기'}</small></div>${svg('<path d="M9 5l7 7-7 7" fill="none" stroke="#999" stroke-width="2"/>', 'width="18"')}</button>${c?.late.length ? `<button class="nudge" data-go="plan-${esc(mine)}"><b>실행 코치</b><span>${c.days}일 밀렸어요. 남은 일정을 다시 짜 볼까요?<small>시연용 날짜 ${md(now)} 기준</small></span>${I.next}</button>` : ''}</section>`;
     }
+    html += growth();
     html += r ? `<section class="sec lead"><small>${esc((st.push?.send !== false && st.push?.timing_reason) || `${s.name} 님에게 맞춘 활동`)}</small><header><h2>${esc(nick(s))} 님을 위한 AI 추천</h2></header>
       <div class="card"><div class="tags"><span class="chip">${esc(KINDS[r.activity.category] || r.activity.category)}</span><span class="dday">${left(r.activity)}</span></div>
       <h3>${esc(r.activity.title)}</h3><p class="host">${esc(r.activity.host)}</p>
@@ -316,6 +317,38 @@ function teamCard(id, a) {
   return `<section class="coach"><h3>${I.biskit('#fff', '#cfe6ff')}공개방</h3><p class="say">${room ? '방을 열고 함께할 사람을 기다리고 있어요.' : `${r.solo ? '이 대회는 혼자서도, 팀으로도 나갈 수 있어요.' : r.tbd ? '지난 대회는 팀으로 나갔어요.' : '이 대회는 팀으로 나가요.'} 함께할 방을 찾아볼까요?`}</p><p>${room ? '누가 참여하면 팀 계획으로 이어져요.' : '역할과 요일이 맞는 방을 골라 드려요. 직접 만들 수도 있어요.'}</p><div class="btns"><button class="btn" data-go="team-${esc(id)}">${room ? '내 방 보기' : '열린 방 보기'}</button>${room ? '' : `<button class="btn sub" data-alone>${r.solo ? '혼자 할게요' : '나중에'}</button>`}</div></section>`;
 }
 
+const AXIS = { theory: ['전공이론'], research: ['연구·학술'], project: ['실무', '프로젝트'], tools: ['전문도구'], cert: ['자격·인증'], global: ['글로벌', '역량'] };
+const topPct = (n) => Math.max(1, Math.round(100 / (1 + Math.exp((n - 60) / 9))));
+const mean = (o) => { const l = Object.values(o).filter((x) => x != null); return l.reduce((a, b) => a + b, 0) / l.length; };
+const STEPS = { research: [['lab', '학부연구생을 하면', 30], ['paper', '논문을 내면', 35]], project: [['contest', '공모전에 나가면', 25], ['intern', '현장실습을 하면', 30], ['club', '전공 동아리를 하면', 20]], cert: [['cert', '기사 자격증을 따면', 40], ['training', '전공 교육을 마치면', 30]], global: [['language', '공인어학 성적을 내면', 55]] };
+function nextStep(g) {
+  for (const k of Object.keys(STEPS).filter((x) => g.scores[x] < 100).sort((a, b) => g.scores[a] - g.scores[b])) {
+    const x = STEPS[k].find(([e]) => !st.me.experiences.includes(e)); if (x) return { k, say: x[1], to: Math.min(100, g.scores[k] + x[2]) };
+  }
+  return null;
+}
+function drops(g) {
+  const W = 330, l = Object.keys(AXIS).filter((k) => g.scores[k] != null).map((k) => ({ k, n: g.scores[k], r: 6.1 * Math.sqrt(g.scores[k]) })).sort((a, b) => b.r - a.r);
+  l.forEach((c, i) => { c.x = W / 2 + Math.cos(i * 2.4) * (i ? 70 : 0) * 1.5; c.y = Math.sin(i * 2.4) * (i ? 60 : 0); });
+  for (let t = 0; t < 400; t++) {
+    if (t < 300) for (const c of l) { c.x += (W / 2 - c.x) * 0.012; c.y -= c.y * 0.05; }
+    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = (a.r + b.r + 4 - d) / 2; if (o > 0) { a.x -= dx / d * o; a.y -= dy / d * o; b.x += dx / d * o; b.y += dy / d * o; } }
+    for (const c of l) c.x = Math.min(W - c.r - 2, Math.max(c.r + 2, c.x));
+  }
+  const y0 = Math.min(...l.map((c) => c.y - c.r)) - 3, h = Math.max(...l.map((c) => c.y + c.r)) + 3 - y0;
+  return `<svg class="drops" viewBox="0 0 ${W} ${Math.ceil(h)}" role="img" aria-label="${l.map((c) => `${AXIS[c.k].join('')} ${c.n}점`).join(', ')}">${l.map((c) => { const name = AXIS[c.k], y = c.y - y0; return `<g class="${g.strengths.includes(c.k) ? 'hi1' : c.k === g.gaps[0] ? 'lo1' : ''}"><circle cx="${c.x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c.r.toFixed(1)}"/>${name.map((t, i) => `<text x="${c.x.toFixed(1)}" y="${(y - 5 - (name.length - 1) * 8 + i * 13).toFixed(1)}">${t}</text>`).join('')}<text class="n" x="${c.x.toFixed(1)}" y="${(y + 15 + (name.length - 1) * 5).toFixed(1)}">${c.n}</text></g>`; }).join('')}</svg>`;
+}
+function growth() {
+  const g = st.diag, who = esc(nick(st.me)), wrap = (x) => `<section class="sec grow"><small>나만 볼 수 있어요</small><header><h2>내 성취도</h2></header><div class="card">${x}</div></section>`;
+  if (!g?.strengths?.length) return wrap(`<p class="big">첫 기록을 기다리고 있어요</p><p>${st.me.enroll_date > TODAY ? '입학 전이라 아직 점수와 순위가 없어요. 입학한 뒤 수업을 듣고 활동하면 여기에 채워져요.' : '아직 성적과 활동 기록이 없어요. 기록이 쌓이면 여기에 채워져요.'}</p>`);
+  const avg = mean(g.scores), all = topPct(avg), best = g.strengths[0], up = nextStep(g), name = (k) => AXIS[k].join(''), after = up && topPct(mean({ ...g.scores, [up.k]: up.to }));
+  const front = all <= 50;
+  return wrap(`<p class="big">${front ? `${who} 님은 지금 <b>상위 ${all}%</b>예요` : `${who} 님은 ${josa(name(best), '이', '가')} <b>상위 ${topPct(g.scores[best])}%</b>예요`}<em>예시 순위</em></p><p>${front ? `가장 강한 역량은 ${name(best)}, 상위 ${topPct(g.scores[best])}%예요.` : `여섯 역량 평균은 ${Math.round(avg)}점이고, 더 키울 수 있어요.`}</p>
+    ${drops(g)}
+    ${up ? `<p class="up"><b>${up.say}</b> ${josa(name(up.k), '이', '가')} ${g.scores[up.k]}점에서 ${up.to}점으로 올라요.${front && after < all ? ` 순위도 상위 ${after}%가 돼요.` : ''}</p>` : ''}
+    <p class="fine">물방울이 클수록 점수가 높아요. 진한 색은 강점, 점선은 먼저 키울 역량이에요. 순위는 실제 학생들과 비교한 것이 아니라 시연용 기준으로 계산한 예시예요.</p>`);
+}
+
 function popSheet(id) {
   const r = TEAM.rule(rec(id).activity), now = clock(id), dates = (picksOf(id) || []).filter((d) => d >= now), open = roomsOf(id).filter((x) => !TEAM.full(x));
   const fit = TEAM.best(open, st.me, dates)?.room || open.find((x) => TEAM.meet(dates, x.days).length);
@@ -466,7 +499,7 @@ async function draw() {
 
 async function choose(s) {
   st.me = s; st.plans = {}; st.chat = []; st.busy = false; st.talk = []; st.room = 'ai'; st.bot = '기본 챗봇'; st.filter = 'all'; st.fail = st.sel = st.day = null; store.set('student', s.id);
-  const [r, p, m] = await Promise.all([API.recommend(s), API.push(s), API.mileage(s)]);
+  const [r, p, m, g] = await Promise.all([API.recommend(s), API.push(s), API.mileage(s), API.diagnose(s)]); st.diag = g;
   st.recs = (r.items || []).filter((x) => x.activity && !past(x.activity) && (x.activity.deadline ? x.activity.deadline >= TODAY : x.activity.target === 'freshman' && aim(x.activity).date)); st.push = p; st.mile = m; st.mine = store.get(planKey()) || null; st.extra = null;
 }
 function sheet() {

@@ -163,6 +163,15 @@ const MOCK = (() => {
     return out.length ? out : [[g.start, g.end]];
   }
 
+  function diagnose(s) {
+    // 엔진 diagnosis.py와 같은 산정 기준. 성적이나 입학 전 기록이 없는 축은 null이다.
+    const plusBy = { research: [30, { lab: 30, paper: 35 }], project: [35, { intern: 30, club: 20, contest: 25 }], cert: [30, { cert: 40, training: 30 }], global: [35, { language: 55 }] };
+    const of = ([base, by]) => Math.min(100, base + s.experiences.reduce((n, e) => n + (by[e] || 0), 0));
+    const scores = { theory: s.gpa == null ? null : Math.round(55 + 40 * Math.min(1, Math.max(0, (s.gpa - 2) / 2))), research: of(plusBy.research), project: of(plusBy.project), tools: s.enroll_date > TODAY ? null : { 1: 55, 2: 70, 3: 85, 4: 95 }[s.year], cert: of(plusBy.cert), global: of(plusBy.global) };
+    if (scores.theory == null && !s.experiences.length) return { scores, strengths: [], gaps: [] };
+    const order = Object.keys(scores).filter((k) => scores[k] != null).sort((a, b) => scores[b] - scores[a]);
+    return { scores, strengths: order.slice(0, 2), gaps: order.slice(-2).sort((a, b) => scores[a] - scores[b]) };
+  }
   // 구글 캘린더에 하나씩 넣을 일정: 날짜를 고른 계획은 할 일마다 이어진 날끼리 묶고(고르지 않은 날은 넣지 않는다), 아니면 단계 기간대로.
   function events(a, p) {
     const out = [];
@@ -183,5 +192,5 @@ const MOCK = (() => {
       ...(p.when ? p.stages.flatMap((g) => [...new Set(g.tasks.flatMap((_, i) => p.when[`${g.no}-${i}`] || []))].sort().map((d) => { const l = g.tasks.filter((_, i) => p.when[`${g.no}-${i}`]?.includes(d)); return ev(`${a.id}-${g.no}-${n(d)}`, d, d, `${l[0]}${l.length > 1 ? ` 외 ${l.length - 1}개` : ''} · ${a.title}`, l.join('\n')); })).flat() : p.stages.flatMap((g) => parts(g, p.avoided).flatMap(([from, to]) => ev(`${a.id}-${g.no}-${n(from)}`, from, to, `${g.no}단계 ${g.title} · ${a.title}`, g.tasks.join('\n'))))),
       ...ev(`${a.id}-end`, p.goal.date, p.goal.date, `${p.goal.label} · ${a.title}`, a.source_url), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
   }
-  return { recommend, push, mileage, plan, events, ics };
+  return { recommend, push, mileage, plan, diagnose, events, ics };
 })();
