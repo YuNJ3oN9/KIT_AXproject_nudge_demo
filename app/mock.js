@@ -163,14 +163,14 @@ const MOCK = (() => {
     return out.length ? out : [[g.start, g.end]];
   }
 
-  function ics(a, s) {
-    const p = plan(a, s), n = (x) => x.replace(/-/g, ''), t = (x) => x.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), enc = new TextEncoder();
+  function ics(a, s, p = plan(a, s)) {
+    const n = (x) => x.replace(/-/g, ''), t = (x) => x.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), enc = new TextEncoder();
     // RFC 5545: 한 줄은 75바이트까지, 넘으면 다음 줄을 공백으로 시작한다.
     const fold = (line) => { let out = '', size = 0; for (const c of line) { const b = enc.encode(c).length; if (size + b > 75) { out += '\r\n '; size = 1; } out += c; size += b; } return out; };
     const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
     const ev = (uid, start, end, sum, desc) => ['BEGIN:VEVENT', `UID:${uid}@nudge-ai.example`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${n(start)}`, `DTEND;VALUE=DATE:${n(plus(end, 1))}`, `SUMMARY:${t(sum)}`, `DESCRIPTION:${t(desc)}`, 'END:VEVENT'];
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nudge AI//KO', 'CALSCALE:GREGORIAN',
-      ...p.stages.flatMap((g) => parts(g, p.avoided).flatMap(([from, to]) => ev(`${a.id}-${g.no}-${n(from)}`, from, to, `${g.no}단계 ${g.title} · ${a.title}`, g.tasks.join('\n')))),
+      ...(p.when ? p.stages.flatMap((g) => [...new Set(g.tasks.flatMap((_, i) => p.when[`${g.no}-${i}`] || []))].sort().map((d) => { const l = g.tasks.filter((_, i) => p.when[`${g.no}-${i}`]?.includes(d)); return ev(`${a.id}-${g.no}-${n(d)}`, d, d, `${l[0]}${l.length > 1 ? ` 외 ${l.length - 1}개` : ''} · ${a.title}`, l.join('\n')); })).flat() : p.stages.flatMap((g) => parts(g, p.avoided).flatMap(([from, to]) => ev(`${a.id}-${g.no}-${n(from)}`, from, to, `${g.no}단계 ${g.title} · ${a.title}`, g.tasks.join('\n'))))),
       ...ev(`${a.id}-end`, p.goal.date, p.goal.date, `${p.goal.label} · ${a.title}`, a.source_url), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
   }
   return { recommend, push, mileage, plan, ics };

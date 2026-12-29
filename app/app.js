@@ -49,6 +49,24 @@ const major = () => unit()?.name ?? '';
 const grade = (s) => (s.enroll_date > TODAY ? `${s.admission_year}학번 입학 예정` : `${s.year}학년`);
 const planKey = () => 'plan-' + st.me.id;
 const doneKey = (id) => `done-${st.me.id}-${id}`;
+const againKey = (id) => `again-${st.me.id}-${id}`;
+const clock = (id) => { const c = store.get('clock-' + st.me.id); return st.mine === id && c?.id === id && c.date > TODAY ? c.date : TODAY; };
+const daysKey = (id) => `days-${st.me.id}-${id}`;
+const picksOf = (id) => { const v = store.get(daysKey(id)); return v?.length ? v : null; };
+const dw = (d) => `${+d.slice(5, 7)}/${+d.slice(8)}(${wd(d)})`;
+const planOf = (id) => COACH.apply(st.plans[id], store.get(againKey(id)));
+const rooms = () => store.get('rooms') || TEAM.seed();
+const roomsOf = (id) => rooms().filter((r) => r.act === id && !(r.demo && TEAM.people(r).includes(st.me.id)));
+const roomOf = (id) => roomsOf(id).find((r) => TEAM.people(r).includes(st.me.id));
+const leave = (list, act, sid) => list.map((r) => {
+  if (r.act !== act || !TEAM.people(r).includes(sid)) return r;
+  const slots = r.slots.map((x) => (x.who === sid ? { ...x, who: null } : x)), i = slots.findIndex((x) => x.who);
+  return { ...r, slots: i > 0 && !slots[0].who ? [slots[i], ...slots.filter((_, n) => n !== i)] : slots };
+}).filter((r) => TEAM.people(r).length);
+const teamKey = (id) => `team-${st.me.id}-${id}`;
+const teamOf = (id) => ({ roles: {}, ...store.get(teamKey(id)) });
+const mates = (id) => { const r = roomOf(id); return r ? TEAM.people(r).filter((x) => x !== st.me.id).map((x) => st.students.find((s) => s.id === x)).filter(Boolean) : []; };
+const setTeam = (id, v) => store.set(teamKey(id), { ...teamOf(id), ...v });
 const source = () => ({ mock: '지금은 임시 규칙으로 고른 추천입니다. 활동과 일정은 확인된 실제 자료입니다.', part: '추천 서버에 연결했고, 일부는 임시 값입니다.', live: 'AI 엔진이 미리 계산해 둔 추천입니다. 활동과 일정은 확인된 실제 자료입니다.' }[API.source()]);
 
 const V = {
@@ -111,7 +129,8 @@ const V = {
     html += `<section class="askbox"><button data-go="ask">${I.biskit('#fff', '#cfe6ff')}<span><b>진로 AI 비서</b>공모전, 마감, 전공을 물어보세요</span>${I.next}</button></section>`;
     if (saved) {
       const done = (store.get(doneKey(mine)) || []).length, all = st.plans[mine]?.stages.reduce((n, g) => n + g.tasks.length, 0);
-      html += `<section class="sec" style="padding-top:22px"><header><h2>준비 중인 활동</h2></header><button class="card row" style="padding:16px 20px" data-go="plan-${esc(mine)}">${dateBox(when(saved.activity), true)}<div><strong>${esc(saved.activity.title)}</strong><small>${all ? `할 일 ${all}개 가운데 ${done}개 완료` : '계획 이어서 보기'}</small></div>${svg('<path d="M9 5l7 7-7 7" fill="none" stroke="#999" stroke-width="2"/>', 'width="18"')}</button></section>`;
+      const now = clock(mine), c = planOf(mine)?.stages && COACH.check(planOf(mine), store.get(doneKey(mine)) || [], now);
+      html += `<section class="sec" style="padding-top:22px"><header><h2>준비 중인 활동</h2></header><button class="card row" style="padding:16px 20px" data-go="plan-${esc(mine)}">${dateBox(when(saved.activity), true)}<div><strong>${esc(saved.activity.title)}</strong><small>${all ? `할 일 ${all}개 가운데 ${done}개 완료` : '계획 이어서 보기'}</small></div>${svg('<path d="M9 5l7 7-7 7" fill="none" stroke="#999" stroke-width="2"/>', 'width="18"')}</button>${c?.late.length ? `<button class="nudge" data-go="plan-${esc(mine)}"><b>실행 코치</b><span>${c.days}일 밀렸어요. 남은 일정을 다시 짜 볼까요?<small>시연용 날짜 ${md(now)} 기준</small></span>${I.next}</button>` : ''}</section>`;
     }
     html += r ? `<section class="sec lead"><small>${esc((st.push?.send !== false && st.push?.timing_reason) || `${s.name} 님에게 맞춘 활동`)}</small><header><h2>${esc(nick(s))} 님을 위한 AI 추천</h2></header>
       <div class="card"><div class="tags"><span class="chip">${esc(KINDS[r.activity.category] || r.activity.category)}</span><span class="dday">${left(r.activity)}</span></div>
@@ -162,37 +181,185 @@ const V = {
       ${past(a) || ASK.closed(a) ? '' : `<div class="foot"><button class="btn" data-go="plan-${esc(a.id)}">4단계 계획 보기</button></div>`}`;
   },
   plan(id) {
-    const a = rec(id)?.activity, p = st.plans[id];
+    const a = rec(id)?.activity, p = planOf(id);
     if (!a || a.id !== id || !p) return head('4단계 계획', { back: 1 }) + '<p class="empty">계획을 만들 수 없는 활동입니다.</p>';
-    const done = store.get(doneKey(id)) || [], begin = gap(TODAY, p.stages[0].start) > 6 ? p.stages[0].start : TODAY, first = plus(begin, -day(begin).getDay()), goal = p.goal || aim(a), lastDay = [a.deadline, p.goal?.date, ...p.stages.map((g) => g.end)].filter(Boolean).sort().pop(), weeks = Math.ceil((gap(first, lastDay) + 1) / 7);
+    const mate = mates(id), who = mate.length ? TEAM.owners(p, [st.me.id, ...mate.map((s) => s.id)], teamOf(id).roles) : null, done = store.get(doneKey(id)) || [], now = clock(id), again = store.get(againKey(id)), start0 = st.plans[id].stages[0].start, begin = gap(TODAY, start0) > 6 ? start0 : TODAY, first = plus(begin, -day(begin).getDay()), goal = p.goal || aim(a), lastDay = [a.deadline, p.goal?.date, ...p.stages.map((g) => g.end)].filter(Boolean).sort().pop(), weeks = Math.ceil((gap(first, lastDay) + 1) / 7);
     const inside = (g, c) => g && g.start >= c.start && g.end <= c.end;
+    const dayDo = {}; // 날짜를 골라 짠 계획: 날짜마다 할 일
+    if (p.when) for (const g of p.stages) g.tasks.forEach((t, i) => (p.when[`${g.no}-${i}`] || []).forEach((d, n, l) => { (dayDo[d] ||= []).push({ no: g.no, key: `${g.no}-${i}`, t, n: n + 1, of: l.length }); }));
+    const mine = Object.keys(dayDo).sort(), shown = dayDo[st.day] ? st.day : mine.find((d) => d >= now && dayDo[d].some((x) => !done.includes(x.key))) || mine[mine.length - 1];
+    const wdMeet = teamOf(id).meet, meet = mate.length && p.when && wdMeet != null ? mine.filter((d) => d >= now && day(d).getDay() === wdMeet) : [];
     let cells = '';
     for (let i = 0; i < weeks * 7; i++) {
-      const d = plus(first, i), g = p.stages.find((x) => d >= x.start && d <= x.end), rest_ = p.avoided.find((c) => d >= c.start && d <= c.end), off = rest_ && !inside(g, rest_) ? rest_ : null, in_ = d >= begin && d <= lastDay;
+      const d = plus(first, i), g = p.stages.find((x) => d >= x.start && d <= x.end && !(again && d >= again.at && !COACH.todo(x, again.done))), rest_ = p.avoided.find((c) => d >= c.start && d <= c.end), off = rest_ && !inside(g, rest_) ? rest_ : null, in_ = d >= begin && d <= lastDay;
       const edge = (n) => { const e = plus(d, n); return i % 7 === (n < 0 ? 0 : 6) || e < g.start || e > g.end || p.avoided.some((c) => e >= c.start && e <= c.end && !inside(g, c)); };
       const cls = !in_ ? '' : off ? (off.type === 'exam' ? 'off exam' : 'off') : g ? `s${g.no}${edge(-1) ? ' a' : ''}${edge(1) ? ' z' : ''}` : '';
-      cells += `<span class="${cls}${d === goal.date ? ' end' : ''}"${off && in_ ? ` title="${esc(off.label)}"` : ''}>${d.slice(8) === '01' || i === 0 ? `${+d.slice(5, 7)}/${+d.slice(8)}` : +d.slice(8)}</span>`;
+      if (p.when) {
+        const x = dayDo[d], mark = `${d === goal.date ? ' end' : ''}${now > TODAY && d === now ? ' now' : ''}${meet.includes(d) ? ' meet' : ''}`, text = d.slice(8) === '01' || i === 0 ? `${+d.slice(5, 7)}/${+d.slice(8)}` : +d.slice(8);
+        cells += x ? `<button data-day="${d}" class="s${x[0].no} a z${mark}" aria-pressed="${d === shown}" aria-label="${dw(d)} 할 일">${text}</button>` : `<span class="${in_ && off ? (off.type === 'exam' ? 'off exam' : 'off') : ''}${mark}">${text}</span>`;
+        continue;
+      }
+      cells += `<span class="${cls}${d === goal.date ? ' end' : ''}${now > TODAY && d === now ? ' now' : ''}"${off && in_ ? ` title="${esc(off.label)}"` : ''}>${d.slice(8) === '01' || i === 0 ? `${+d.slice(5, 7)}/${+d.slice(8)}` : +d.slice(8)}</span>`;
     }
     const exam = p.avoided.filter((c) => c.type === 'exam'), rest = [...new Set(p.avoided.filter((c) => c.type !== 'exam').map((c) => c.label))];
     const clear = exam.filter((c) => !p.stages.some((g) => inside(g, c)));
     const lead = clear.length ? `${clear.map((c) => `${c.label} ${md(c.start)}~${md(c.end)}`).join(', ')}은 비워 두었습니다.` : exam.length ? '' : `${goal.label} 전에는 시험 기간이 없습니다.`;
     const more = [rest.length > 3 ? '공휴일도 비워 두었습니다.' : rest.length ? `쉬는 날(${rest.join(', ')})도 비워 두었습니다.` : '', ...(p.notices || []).map((x) => x.replace(/\d{4}-\d\d-\d\d/g, md))].filter(Boolean);
-    return head('4단계 계획', { back: 1 }) + `<div class="pad"><div class="tags"><span class="chip">${esc(KINDS[a.category] || a.category)}</span><span class="dday">${left(a)}</span></div><h2>${esc(a.title)}</h2><p class="host" style="margin-bottom:18px">${span(goal.date, goal.date)}${goal.date === a.deadline && a.deadline_time ? ' ' + esc(a.deadline_time) : ''} ${esc(goal.label)}${aim(a).estimated && !goal.label.includes('예상') ? '(예상)' : ''}에서 거꾸로 짠 일정</p>
+    return head('4단계 계획', { back: 1 }) + `<div class="pad"><div class="tags"><span class="chip">${esc(KINDS[a.category] || a.category)}</span><span class="dday">${now > TODAY && a.deadline ? (now > a.deadline ? '마감' : now === a.deadline ? '오늘 마감' : `D-${gap(now, a.deadline)}`) : left(a)}</span></div><h2>${esc(a.title)}</h2><p class="host" style="margin-bottom:18px">${span(goal.date, goal.date)}${goal.date === a.deadline && a.deadline_time ? ' ' + esc(a.deadline_time) : ''} ${esc(goal.label)}${aim(a).estimated && !goal.label.includes('예상') ? '(예상)' : ''}에서 거꾸로 짠 일정</p>
+      ${st.mine === id || mate.length ? teamCard(id, a) : ''}${st.mine === id ? coach(id, a, p, done, now, who) : ''}
       ${lead ? `<p class="note${clear.length ? ' ex' : ''}">${esc(lead)}</p>` : ''}
       ${weeks > 32 ? `<details class="calbox"><summary>달력으로 보기(${weeks}주)</summary>` : ''}
-      <div class="cal${weeks > 8 ? ' long' : ''}" role="img" aria-label="단계별 일정 달력">${[...WD].map((w) => `<b>${w}</b>`).join('')}${cells}</div>
-      <p class="legend">${exam.length ? `<span><i style="background:#f3c46b"></i>시험 기간${exam.some((c) => c.estimated) ? '(예상)' : ''}</span>` : ''}${rest.length ? '<span><i style="background:#fbd5d3"></i>쉬는 날</span>' : ''}<span><i style="box-shadow:inset 0 0 0 2px #111"></i>${esc(goal.label)}</span></p>
+      <div class="cal${weeks > 8 ? ' long' : ''}${p.when ? ' byday' : ''}"${p.when ? '' : ' role="img" aria-label="단계별 일정 달력"'}>${[...WD].map((w) => `<b>${w}</b>`).join('')}${cells}</div>
+      <p class="legend">${exam.length ? `<span><i style="background:#f3c46b"></i>시험 기간${exam.some((c) => c.estimated) ? '(예상)' : ''}</span>` : ''}${rest.length ? '<span><i style="background:#fbd5d3"></i>쉬는 날</span>' : ''}<span><i style="box-shadow:inset 0 0 0 2px #111"></i>${esc(goal.label)}</span>${now > TODAY ? '<span><i style="background:#d6336c"></i>옮겨 본 오늘</span>' : ''}${meet.length ? '<span><i style="background:#12a150"></i>팀 회의</span>' : ''}</p>
+      ${p.when && shown ? `<div class="today"><b>${dw(shown)}</b><div>${dayDo[shown].map((x) => `<p>${esc(x.t)}${x.of > 1 ? ` <small>${x.of}일 중 ${x.n}일째</small>` : ''}${who ? ` <small>${esc(ownerName(who[x.key]))}</small>` : ''}</p>`).join('')}${meet.includes(shown) ? '<p>팀 회의 <small>함께</small></p>' : ''}</div></div>` : ''}
       ${weeks > 32 ? '</details>' : ''}
       ${more.length ? `<ul class="more-notes">${more.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${p.stages.map((g) => `<section class="stage"><header><i class="s${g.no}bg">${g.no}</i><strong>${esc(g.title)}</strong><small>${g.start === g.end ? md(g.start) : `${md(g.start)} ~ ${md(g.end)}`}</small></header>${clear.filter((c) => c.start <= g.end && c.end >= g.start).map((c) => `<p class="pause">${esc(c.label)} 기간(${md(c.start)} ~ ${md(c.end)})은 쉽니다</p>`).join('')}${g.tasks.map((t, i) => `<label><input type="checkbox" data-task="${g.no}-${i}"${done.includes(`${g.no}-${i}`) ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</section>`).join('')}</div>
-      <div class="foot btns"><button class="btn sub" style="flex-basis:120px" data-ics>캘린더 저장</button><button class="btn" data-start>${st.mine === id ? '준비 중인 활동입니다' : '이 계획으로 시작하기'}</button></div>`;
+      ${p.stages.map((g) => `<section class="stage"><header><i class="s${g.no}bg">${g.no}</i><strong>${esc(g.title)}</strong>${st.mine === id && g.end < now && COACH.todo(g, done) ? `<em class="late">${gap(g.end, now)}일 밀림</em>` : ''}<small>${g.start === g.end ? md(g.start) : `${md(g.start)} ~ ${md(g.end)}`}</small></header>${clear.filter((c) => c.start <= g.end && c.end >= g.start).map((c) => `<p class="pause">${esc(c.label)} 기간(${md(c.start)} ~ ${md(c.end)})은 쉽니다</p>`).join('')}${g.tasks.map((t, i) => `<label><input type="checkbox" data-task="${g.no}-${i}"${done.includes(`${g.no}-${i}`) ? ' checked' : ''}><span>${p.when?.[`${g.no}-${i}`] ? `<small class="on">${dates(p.when[`${g.no}-${i}`])}</small>` : ''}${esc(t)}</span>${who ? `<button class="who1" data-role="${g.no}-${i}" aria-label="담당 바꾸기">${esc(ownerName(who[`${g.no}-${i}`]))}</button>` : ''}</label>`).join('')}</section>`).join('')}</div>
+      <div class="foot btns"><button class="btn sub" style="flex-basis:120px" data-ics>캘린더 저장</button>${st.mine === id ? `<button class="btn" data-days>${picksOf(id) ? '날짜 다시 고르기' : '활동할 날짜 고르기'}</button>` : '<button class="btn" data-start>이 계획으로 시작하기</button>'}</div>`;
+  },
+  days(id) {
+    const a = rec(id)?.activity, base = st.plans[id];
+    if (!a || !base?.stages) return head('활동할 날짜 고르기', { back: 1 }) + '<p class="empty">계획을 만들 수 없는 활동입니다.</p>';
+    const now = clock(id), end = COACH.limit(a, base, now), free = COACH.free(now, end), can = new Set(free), goal = base.goal || aim(a), always = a.status === 'always' && !a.deadline;
+    if (st.sel?.id !== id) st.sel = { id, set: new Set((picksOf(id) || []).filter((d) => can.has(d))) };
+    const sel = st.sel.set, n = sel.size, r = n ? COACH.replan(a, base, store.get(doneKey(id)) || [], now, [...sel]) : null, few = r?.why === 'few';
+    const rests = DATA.calendar.filter((c) => c.type !== 'academic' && c.end >= now && c.start <= end), exam = rests.filter((c) => c.type === 'exam'), next = (m) => plus(m, 32).slice(0, 8) + '01';
+    const box = (d) => {
+      if (d < now || d > end) return `<span class="none${d === goal.date ? ' end' : ''}">${+d.slice(8)}</span>`;
+      if (!can.has(d)) { const on = (c) => d >= c.start && d <= c.end, e = exam.find(on); return `<span class="off${e ? ' exam' : ''}" title="${esc((e || rests.find(on)).label)}">${+d.slice(8)}</span>`; }
+      return `<button data-pick="${d}" aria-pressed="${sel.has(d)}" aria-label="${dw(d)}"${d === goal.date ? ' class="end"' : ''}>${+d.slice(8)}</button>`;
+    };
+    const week0 = plus(now, -day(now).getDay()), cut = (m) => (week0 > m ? week0 : m); // 지난 주는 그리지 않는다
+    let grid = '';
+    for (let m = now.slice(0, 8) + '01'; m <= (always || goal.date < end ? end : goal.date); m = next(m)) grid += `<h3>${+m.slice(0, 4)}년 ${+m.slice(5, 7)}월</h3><div class="cal pick">${cut(m) > m ? '' : '<span></span>'.repeat(day(m).getDay())}${Array.from({ length: gap(cut(m), next(m)) }, (_, i) => box(plus(cut(m), i))).join('')}</div>`;
+    const say = !n ? '아직 고른 날이 없어요.' : !r ? '할 일을 모두 마쳐서 더 짤 계획이 없어요.' : r.ok ? `${n}일 골랐어요. 이 날짜로 짤 수 있어요.` : lack(r, n >= free.length);
+    return head('활동할 날짜 고르기', { back: 1 }) + `<div class="pad"><h2>언제 활동할 수 있어요?</h2><p class="host" style="margin-bottom:4px">${esc(a.title)}</p>
+      <p style="font-size:14px;margin-bottom:12px">${always ? '앞으로 4주 가운데' : `${span(goal.date, goal.date)} ${esc(goal.label)}까지`} 되는 날을 눌러 주세요. 요일을 누르면 그 요일이 한꺼번에 골라져요.</p>
+      <div class="cal pick week">${[...WD].map((w, i) => { const l = free.filter((d) => day(d).getDay() === i); return `<button data-week="${i}" aria-label="${w}요일 모두" aria-pressed="${l.length > 0 && l.every((d) => sel.has(d))}"${l.length ? '' : ' disabled'}>${w}</button>`; }).join('')}</div>${grid}
+      <p class="legend" style="margin-top:14px">${exam.length ? `<span><i style="background:#f3c46b"></i>시험 기간${exam.some((c) => c.estimated) ? '(예상)' : ''}</span>` : ''}${rests.length > exam.length ? '<span><i style="background:#fbd5d3"></i>쉬는 날</span>' : ''}${always ? '' : `<span><i style="box-shadow:inset 0 0 0 2px #111"></i>${esc(goal.label)}</span>`}</p></div>
+      <div class="foot pickbar"><p role="status"${n && r && !r.ok ? ' class="few"' : ''}>${say}</p><div class="btns">${n ? '<button class="btn sub" data-clearpick>모두 지우기</button>' : ''}<button class="btn" data-make="${few ? 'force' : ''}"${r?.ok || few ? '' : ' disabled'}>${few ? '빠듯해도 이대로 짜기' : '이 날짜로 계획 짜기'}</button></div></div>`;
+  },
+  team(id) {
+    const a = rec(id)?.activity, r = a && !past(a) && !ASK.closed(a) && TEAM.rule(a);
+    if (!r) return head('공개방', { back: 1 }) + '<p class="empty">팀 참가를 공고에서 확인한 대회에서만 방을 열 수 있습니다.</p>';
+    const list = roomsOf(id), mine = roomOf(id), dates = picksOf(id)?.filter((d) => d >= clock(id)), size = (x) => `${TEAM.people(x).length}/${x.slots.length}명`;
+    const top = head('공개방', { back: 1 }) + `<div class="pad"><h2>${esc(a.title)}</h2><p class="host" style="margin-bottom:16px">공고의 자격: ${esc(a.eligibility)}</p>`, end = r.also ? `<p class="fine" style="margin-top:14px">${esc(r.also)}</p>` : '';
+    const seats = (x, join) => x.slots.map((y, i) => `<p>${y.who ? I.face : '<i class="seat"></i>'}<b>${esc(y.who ? ownerName(y.who) : '빈자리')}</b>${esc(TEAM.roleName(y.role))}${i ? '' : ' · 방장'}${join && !y.who ? `<button class="join" data-join="${esc(x.id)}" data-slot="${i}" aria-label="${esc(TEAM.roleName(y.role))} 역할로 참여하기">참여하기</button>` : ''}</p>`).join('');
+    if (mine) return top + `<section class="mates party"><h3>${mine.slots[0].who === st.me.id ? '내가 만든 방' : `${esc(ownerName(mine.slots[0].who))} 님의 방`}<em>${size(mine)}</em></h3><small>회의 ${wdays(mine.days)}</small>${seats(mine)}<small style="margin-top:10px">${TEAM.full(mine) ? '정원이 차서 방이 마감됐어요.' : '빈자리의 역할을 보고 다른 학생이 참여할 수 있어요.'}${r.min > TEAM.people(mine).length ? ` 공고 기준으로 ${r.min}명 이상이어야 해요.` : ''}</small><div class="btns" style="margin-top:12px"><button class="btn" data-go="plan-${esc(id)}">${mates(id).length ? '팀 계획 보기' : '계획 보기'}</button></div></section>
+      ${TEAM.full(mine) || !guest(id) ? '' : '<p class="fine"><button class="link" data-guest>시연: 다른 학생이 참여한 상황 보기</button></p>'}${end}<p class="fine" style="margin-top:8px"><button class="link" data-out>방에서 나가기</button></p></div>`;
+    const best = TEAM.best(list, st.me, dates), open = list.filter((x) => !TEAM.full(x) && x !== best?.room), done = list.filter(TEAM.full);
+    const card = (x, extra = '') => `<section class="mates party${TEAM.full(x) ? ' shut' : ''}">${extra}<h3>${esc(ownerName(x.slots[0].who))} 님의 방<em>${TEAM.full(x) ? '마감 ' : ''}${size(x)}</em></h3><small>회의 ${wdays(x.days)}</small>${seats(x, !TEAM.full(x))}</section>`;
+    return top + `${best ? card(best.room, `<div class="forme"><strong>${I.biskit('#0f7bec', '#7fb8f5')}이 방이 잘 맞아요</strong><small>내 화면에만 보여요</small><ul>${best.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`) : `<p class="note">${open.length ? `지금은 ${esc(nick(st.me))} 님에게 딱 맞는 방이 없어요.` : '지금은 참여할 수 있는 방이 없어요.'} 방을 직접 만들어 보세요.</p>`}
+      ${open.length ? `<h3 class="h3" style="margin:6px 0 10px">${best ? '다른 방' : '열린 방'}</h3>${open.map((x) => card(x)).join('')}` : ''}${done.length ? `<h3 class="h3" style="margin:6px 0 10px">마감된 방</h3>${done.map((x) => card(x)).join('')}` : ''}
+      <p class="fine">참여하면 바로 한 팀이 되고, 다른 학생에게는 내 이름과 고른 역할만 보여요. 방과 학생은 모두 시연용이에요.${dates?.length ? '' : ' 활동할 날짜를 먼저 고르면 요일이 맞는 방을 찾아 드려요.'}</p>${end}</div>
+      <div class="foot btns"><button class="btn" data-go="make-${esc(id)}">방 만들기</button></div>`;
+  },
+  make(id) {
+    const a = rec(id)?.activity, r = a && !past(a) && !ASK.closed(a) && TEAM.rule(a);
+    if (!r || roomOf(id)) return head('방 만들기', { back: 1 }) + `<p class="empty">${r ? '이 대회에서는 이미 방에 들어가 있습니다.' : '팀 참가를 공고에서 확인한 대회에서만 방을 열 수 있습니다.'}</p>`;
+    if (st.form?.id !== id || st.form.me !== st.me.id) st.form = { id, me: st.me.id, role: null, want: [], days: [] };
+    const f = st.form, all = TEAM.roles(a), tip = TEAM.lack(a, st.me).filter((k) => k !== f.role), n = f.want.length + 1, ok = f.role && f.want.length && f.days.length, too = r.max && n >= r.max;
+    const chip = (k, v, on, text, off) => `<button data-${k}="${v}" aria-pressed="${on}"${off ? ' disabled' : ''}>${text}</button>`, picked = picksOf(id), can = picked && [...new Set(picked.map((d) => day(d).getDay()))].sort();
+    return head('방 만들기', { back: 1 }) + `<div class="pad form"><h2>어떤 팀을 만들까요?</h2><p class="host">${esc(a.title)}</p>
+      <h3>내가 맡을 역할</h3><p class="opts">${all.map((k) => chip('role1', k, f.role === k, esc(TEAM.roleName(k)))).join('')}</p>
+      <h3>구하는 역할</h3><p class="opts">${all.filter((k) => k !== f.role).map((k) => chip('want', k, f.want.includes(k), esc(TEAM.roleName(k)), too && !f.want.includes(k))).join('')}</p>
+      ${tip.length ? `<p class="hint"><b>${esc(tip.map(TEAM.roleName).join(', '))}</b> 역할을 구하면 좋아요. ${esc(nick(st.me))} 님이 아직 배우지 않은 쪽이에요. <small>이 안내는 내 화면에만 보여요.</small></p>` : ''}
+      <h3>회의 요일</h3><p class="opts wk">${[...WD].map((w, i) => chip('wd', i, f.days.includes(i), w)).join('')}</p>${can ? `<p class="fine">내가 활동하기로 고른 요일은 ${wdays(can)}이에요.</p>` : ''}
+      <p class="fine" style="margin-top:16px">다른 학생에게는 내 이름, 역할, 회의 요일만 보여요.${r.also ? ' ' + esc(r.also) : ''}</p></div>
+      <div class="foot pickbar"><p role="status">${ok ? `정원 ${n}명 · 회의 ${wdays([...f.days].sort())}` : '맡을 역할, 구하는 역할, 회의 요일을 골라 주세요.'}${r.min > n ? ` · 공고 기준 ${r.min}명 이상` : ''}</p><button class="btn" data-open${ok ? '' : ' disabled'}>방 열기</button></div>`;
   }
 };
+
+const dates = (l) => (l.length <= 3 ? l.map(dw).join(', ') : `${dw(l[0])} ~ ${dw(l[l.length - 1])} · ${l.length}일`);
+const lack = (r, all) => (r.why === 'few' ? `준비에 약 ${r.need}일이 필요한데 ${r.to ? `${md(r.to)}까지 ` : ''}${r.have}일 골랐어요. ${all ? '남은 날을 모두 골라도 ' : ''}${r.more}일이 부족해요.`
+  : r.why === 'window' ? `${r.no ? `${r.no}단계 기간인 ` : ''}${r.to ? `${md(r.from)}~${md(r.to)}` : `${md(r.from)} 뒤`} 사이에 하루는 골라 주세요. 그때 해야 할 일이 있어요.`
+    : r.why === 'closed' ? `${esc(r.label)}이 지나서 계획을 짤 수 없어요.` : '남은 날이 모두 시험 기간이나 쉬는 날이에요.');
+function makePick(id, list, now, force) {
+  const done = store.get(doneKey(id)) || [], r = COACH.replan(rec(id).activity, st.plans[id], done, now, list, force);
+  if (!r?.ok) return r;
+  store.set(daysKey(id), list);
+  store.set(againKey(id), { pick: true, at: now, done, goal: r.goal, tight: r.tight, fixed: r.fixed, stages: r.stages, when: r.when, count: list.length, from: [], prev: null });
+  return r;
+}
+const wdays = (l) => `${l.map((x) => WD[x]).join(', ')}요일`;
+function meetLine(id) {
+  const l = picksOf(id), days = roomOf(id).days; if (!l) return `<small>방의 회의 요일은 ${wdays(days)}이에요. 활동할 날짜를 고르면 첫 회의 날을 찾아 드려요.</small>`;
+  const all = TEAM.meet(l.filter((d) => d >= clock(id)), days), one = all.find((x) => x.wd === teamOf(id).meet);
+  if (one) return `<small class="meetok">팀 회의: ${WD[one.wd]}요일 · 다음 회의 ${dw(one.dates[0])}<button class="link" data-meet="">바꾸기</button></small>`;
+  if (!all.length) return `<small>방의 회의 요일은 ${wdays(days)}인데, 내가 고른 날에 없어요. 날짜를 더 골라 보세요.</small>`;
+  return `<div class="meet1"><p>방의 회의 요일 가운데 ${wdays(all.map((x) => x.wd))}이 내가 고른 날과 맞아요. ${dw(all[0].dates[0])}에 첫 회의를 하면 어때요?</p>${all.slice(0, 3).map((x) => `<button data-meet="${x.wd}">${WD[x.wd]}요일로 정하기</button>`).join('')}</div>`;
+}
+const guest = (id) => { const a = rec(id).activity, busy = rooms().filter((r) => r.act === id && !r.demo).flatMap(TEAM.people); return st.students.find((s) => s.id !== st.me.id && !busy.includes(s.id) && (TEAM.rule(a).open ? a.major_ids.includes(s.major_id) || s.enroll_date > TODAY : a.major_ids.includes(s.major_id))); };
+function sit(act, roomId, slot, sid) {
+  const list = leave(rooms().filter((r) => r.id !== roomId), act, sid), r = rooms().find((x) => x.id === roomId);
+  if (!r || !r.slots[slot] || r.slots[slot].who || TEAM.people(r).includes(sid)) return false;
+  store.set('rooms', [...list, { ...r, demo: false, slots: r.slots.map((x, i) => (i === slot ? { ...x, who: sid } : x)) }]);
+  return true;
+}
+
+const ownerName = (k) => (k === 'all' ? '함께' : nick(st.students.find((s) => s.id === k)));
+function teamCard(id, a) {
+  const r = TEAM.rule(a), t = teamOf(id), team = mates(id), room = roomOf(id); if (!r) return '';
+  if (team.length) return `<section class="mates"><h3>우리 팀 ${team.length + 1}명</h3><p class="names">${[st.me, ...team].map((s) => `<span>${I.face}${esc(nick(s))}</span>`).join('')}</p><small>할 일의 담당을 먼저 나눠 봤어요. 이름을 누르면 바꿀 수 있어요.${r.min > team.length + 1 ? ` 공고 기준으로 ${r.min}명 이상이어야 해요.` : ''}</small>${st.mine === id ? meetLine(id) : ''}<button class="link" data-go="team-${esc(id)}">우리 방 보기</button></section>`;
+  if (t.skip && !room) return `<p class="fine" style="margin-bottom:14px"><button class="link" data-go="team-${esc(id)}">함께할 방 찾기</button></p>`;
+  return `<section class="coach"><h3>${I.biskit('#fff', '#cfe6ff')}공개방</h3><p class="say">${room ? '방을 열고 함께할 사람을 기다리고 있어요.' : `${r.solo ? '이 대회는 혼자서도, 팀으로도 나갈 수 있어요.' : '이 대회는 팀으로 나가요.'} 함께할 방을 찾아볼까요?`}</p><p>${room ? '누가 참여하면 팀 계획으로 이어져요.' : '역할과 요일이 맞는 방을 골라 드려요. 직접 만들 수도 있어요.'}</p><div class="btns"><button class="btn" data-go="team-${esc(id)}">${room ? '내 방 보기' : '열린 방 보기'}</button>${room ? '' : `<button class="btn sub" data-alone>${r.solo ? '혼자 할게요' : '나중에'}</button>`}</div></section>`;
+}
+
+function coach(id, a, p, done, now, owner) {
+  const c = COACH.check(p, done, now), who = `${esc(nick(st.me))} 님`, again = store.get(againKey(id)), next = c.open.find((g) => g.end >= now), goal = p.goal || aim(a), names = c.late.map((g) => g.no).join(', ');
+  const btn = (k, t, sub) => `<button class="btn${sub ? ' sub' : ''}" data-coach="${k}">${t}</button>`;
+  const picked = !!p.when && !!picksOf(id); let say, more = '', acts = '';
+  if (!c.open.length) say = `${who}, 할 일을 모두 마쳤어요.`;
+  else if (st.fail?.id === id && c.late.length && ['few', 'window'].includes(st.fail.why)) {
+    say = '남은 날짜만으로는 부족해요.'; more = `${lack(st.fail).replace('골랐어요', '남았어요')} 일정은 바꾸지 않았어요.`; acts = btn('days', '날짜 더 고르기') + btn('did', '이미 했어요', 1);
+  } else if (st.fail && st.fail.id === id && c.late.length) {
+    const f = st.fail;
+    say = f.why === 'closed' ? `${esc(f.label)}이 지나서 이 계획은 다시 짤 수 없어요.` : '마감 안에 다시 짜기는 어려워요.';
+    more = f.why === 'short' ? `남은 준비에 약 ${f.need}일이 필요한데, 쓸 수 있는 날은 ${f.left}일이에요. 일정은 바꾸지 않았어요. 범위를 줄이거나 다른 활동을 찾아보세요.`
+      : f.why === 'rest' ? '마감 전에 남은 날이 모두 시험 기간이나 쉬는 날이에요. 일정은 바꾸지 않았어요.' : '일정은 바꾸지 않았어요. 지금 할 수 있는 다른 활동을 찾아보세요.';
+    acts = btn('other', '다른 활동 보기') + btn('did', '이미 했어요', 1);
+  } else if (c.late.length) {
+    say = `${who}, ${picked ? '할 일이' : `${names}단계가`} ${c.days}일 밀렸어요. 남은 일정을 다시 짜 드릴까요?`;
+    const each = {}; if (owner) c.keys.forEach((k) => { each[owner[k]] = (each[owner[k]] || 0) + 1; });
+    more = `아직 체크하지 않은 할 일이 ${c.tasks}개 있어요.${owner ? ` 담당별로 ${Object.entries(each).map(([k, n]) => `${esc(ownerName(k))} ${n}개`).join(', ')}예요.` : ''}`;
+    acts = btn('again', '다시 짜기') + btn('did', '이미 했어요', 1);
+  } else if (again?.pick && again.at === now) {
+    say = `고른 ${again.count}일에 맞춰 할 일을 나눴어요.`;
+    more = `${again.tight ? '준비할 날이 넉넉하지 않아 빠듯해요. ' : ''}밀리면 고른 날짜 안에서만 다시 짜 드려요.`;
+  } else if (again?.at === now) {
+    say = `${md(now)}부터 다시 짰어요.${goal.date === (st.plans[id].goal || aim(a)).date ? ` ${esc(goal.label)} 날짜는 그대로예요.` : ` 목표일은 ${md(goal.date)}로 옮겼어요.`}`;
+    more = again.tight ? '준비할 날이 넉넉하지 않아 빠듯해요. 범위를 줄이는 것도 생각해 보세요.' : again.fixed ? '뒤 단계는 학사일정에 맞춰 그대로 두었어요.' : picked ? '고른 날짜에만 넣었어요.' : '시험 기간과 쉬는 날은 비워 두었어요.';
+    acts = btn('undo', '되돌리기', 1);
+  } else if (now > TODAY) { say = `${md(now)}까지 밀린 할 일이 없어요.`; more = next ? `${picked ? '지금은' : '다음 할 일은'} ${next.no}단계 '${esc(next.title)}', ${md(next.end)}까지예요.` : ''; }
+  else say = '할 일이 밀리면 여기서 알려 드리고, 남은 일정을 다시 짜 드려요.';
+  const old = again?.at === now && !again.pick && !c.late.length ? again.stages.map((g) => [again.from.find((x) => x.no === g.no), g]).filter(([x, g]) => x.start !== g.start || x.end !== g.end) : [], part = (g) => (g.start === g.end ? md(g.start) : `${md(g.start)}~${md(g.end)}`);
+  const end = plus(goal.date, 1), lasts = c.open.flatMap((g) => g.tasks.map((_, i) => `${g.no}-${i}`)).filter((k) => p.when?.[k] && !done.includes(k)).map((k) => ({ end: p.when[k].slice(-1)[0] })), jump = (picked ? lasts : c.open).find((g) => plus(g.end, 2) > now && plus(g.end, 2) <= end);
+  const move = (d, t) => (d > now && d <= end ? `<button data-clock="${d}">${t}</button>` : '');
+  return `<section class="coach${c.late.length ? ' late' : ''}" aria-live="polite"><h3>${I.biskit('#fff', '#cfe6ff')}실행 코치</h3><p class="say">${say}</p>${more ? `<p>${more}</p>` : ''}
+    ${old.length ? `<ul>${old.map(([x, g]) => `<li><b>${g.no}단계</b><s>${part(x)}</s><span>${part(g)}</span></li>`).join('')}</ul>` : ''}${acts ? `<div class="btns">${acts}</div>` : ''}
+    <div class="demo"><small>시연용 날짜 옮기기 · 지금 ${md(now)}</small><div>${move(plus(now, 1), '하루 뒤')}${move(plus(now, 7), '일주일 뒤')}${jump ? move(plus(jump.end, 2), picked ? '할 일이 이틀 밀린 날' : `${jump.no}단계가 이틀 밀린 날`) : ''}${now > TODAY || again ? '<button data-clock="">처음으로</button>' : ''}</div></div></section>`;
+}
+function coachDo(k, id) {
+  const a = rec(id).activity, base = st.plans[id], p = planOf(id), now = clock(id), done = store.get(doneKey(id)) || [], c = COACH.check(p, done, now), again = store.get(againKey(id));
+  st.fail = null;
+  if (k === 'other') { go('biskit'); return; }
+  if (k === 'days') { st.sel = null; st.from = id; go('days-' + encodeURIComponent(id)); return; }
+  if (k === 'did') store.set(doneKey(id), [...new Set([...done, ...c.keys])]);
+  if (k === 'undo') store.set(againKey(id), again?.prev || null);
+  if (k === 'again') {
+    const r = COACH.replan(a, base, done, now, p.when && picksOf(id));
+    if (r?.ok) {
+      const kept = (again?.stages || []).filter((g) => !r.stages.some((x) => x.no === g.no));
+      store.set(againKey(id), { at: now, done, goal: r.goal, tight: r.tight, fixed: r.fixed, when: r.when && { ...again?.when, ...r.when }, stages: [...kept, ...r.stages].sort((x, y) => x.no - y.no), from: p.stages.map(({ no, start, end }) => ({ no, start, end })), prev: again || null });
+    } else if (r) st.fail = { id, ...r };
+  }
+  draw();
+}
 
 function bubbles() {
   const log = st.chat;
   return `<p class="basis">학교 자료와 추천 결과에서 찾아 답합니다.</p>` + log.map((m, i) => (m.me ? `<p class="mine">${esc(m.text)}</p>` : `<div class="bot"><p>${esc(m.text)}</p>${m.lines?.length ? `<ul>${m.lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${(m.more || []).map((x) => `<p class="fine">${esc(x)}</p>`).join('')}
-      ${(m.cards || []).map((c) => { const a = rec(c.id)?.activity; return a ? `<button class="row" data-go="${c.plan ? `plan-${esc(a.id)}` : `act-${esc(a.id)}`}">${past(a) ? `<div class="date any"><b>${yearOf(a)}</b></div>` : dateBox(when(a))}<div><strong>${esc(a.title)}</strong><small>${esc(c.sub)}${c.plan ? ' · 계획 보기' : ''}</small></div></button>` : ''; }).join('')}</div>
+      ${(m.cards || []).map((c) => { const a = rec(c.id)?.activity; return a ? `<button class="row" data-go="${c.team ? `team-${esc(a.id)}` : c.plan ? `plan-${esc(a.id)}` : `act-${esc(a.id)}`}">${past(a) ? `<div class="date any"><b>${yearOf(a)}</b></div>` : dateBox(when(a))}<div><strong>${esc(a.title)}</strong><small>${esc(c.sub)}${c.team ? ' · 열린 방 보기' : c.plan ? ' · 계획 보기' : ''}</small></div></button>` : ''; }).join('')}</div>
       ${i === log.length - 1 && m.chips?.length ? `<div class="chipsq">${m.chips.map((c) => `<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}`)).join('');
 }
 async function ask(q) {
@@ -240,7 +407,7 @@ const go = (h) => { if (location.hash === '#' + h) draw(); else location.hash = 
 let last = '';
 async function draw() {
   const turn = ++st.draw, [n, id] = route(), view = $('#view');
-  let need = n === 'plan' ? id : n === 'biskit' ? st.mine : null;
+  let need = ['plan', 'days'].includes(n) ? id : n === 'biskit' ? st.mine : null;
   if (n === 'ask' && !st.chat.length) st.chat.push(ASK.hello());
   if (n === 'biskit') {
     const p = await API.picked(st.me);
@@ -251,16 +418,17 @@ async function draw() {
   if (turn !== st.draw) return;
   const same = last === location.hash, y = view.scrollTop;
   view.innerHTML = V[n](id);
-  view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['ask', 'act', 'plan', 'room'].includes(n) ? ' enter' : '');
+  view.className = (['home', 'biskit'].includes(n) ? 'gray' : '') + (!same && ['ask', 'act', 'plan', 'days', 'team', 'make', 'room'].includes(n) ? ' enter' : '');
   view.scrollTop = same ? y : 0;
+  if (n === 'plan' && st.jump) { view.scrollTop = view.querySelector('.cal').offsetTop - 80; st.jump = false; } // 날짜를 고른 직후에는 채워진 달력부터 보여준다
   if (n === 'ask' && st.chat.length > 1 && !same) view.scrollTop = view.scrollHeight;
   last = location.hash;
-  $('#tabs').hidden = ['lock', 'ask', 'act', 'plan', 'room'].includes(n);
+  $('#tabs').hidden = ['lock', 'ask', 'act', 'plan', 'days', 'team', 'make', 'room'].includes(n);
   $('#tabs').innerHTML = TABS.map(([k, t, i]) => `<button data-go="${k}"${k === n ? ' aria-current="page"' : ''}>${i}<span>${t}</span></button>`).join('');
 }
 
 async function choose(s) {
-  st.me = s; st.plans = {}; st.chat = []; st.busy = false; st.talk = []; st.room = 'ai'; st.bot = '기본 챗봇'; st.filter = 'all'; store.set('student', s.id);
+  st.me = s; st.plans = {}; st.chat = []; st.busy = false; st.talk = []; st.room = 'ai'; st.bot = '기본 챗봇'; st.filter = 'all'; st.fail = st.sel = st.day = null; store.set('student', s.id);
   const [r, p, m] = await Promise.all([API.recommend(s), API.push(s), API.mileage(s)]);
   st.recs = (r.items || []).filter((x) => x.activity && !past(x.activity) && (x.activity.deadline ? x.activity.deadline >= TODAY : x.activity.target === 'freshman' && aim(x.activity).date)); st.push = p; st.mile = m; st.mine = store.get(planKey()) || null; st.extra = null;
 }
@@ -288,11 +456,42 @@ document.addEventListener('click', async (e) => {
   else if ('filter' in d) { st.filter = d.filter; draw(); }
   else if ('sheet' in d) sheet();
   else if ('student' in d) { await choose(st.students.find((s) => s.id === d.student)); $('#sheet').hidden = true; go('lock'); }
-  else if ('start' in d) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); toast('비스킷 탭 맨 위에 담았습니다.'); draw(); }
-  else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); DATA.activities.forEach((a) => store.set(`done-${s.id}-${a.id}`, [])); }); const r = await API.reset(); st.mine = st.extra = null; st.chat = []; st.talk = []; toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
+  else if ('alone' in d) { setTeam(id, { skip: true }); draw(); }
+  else if ('join' in d) { if (!sit(id, d.join, +d.slot, st.me.id)) return; await joined(id); toast(`${ownerName(roomOf(id).slots[0].who)} 님의 방에 참여했어요.`); draw(); scrollTop(); }
+  else if ('guest' in d) { const s = guest(id), r = roomOf(id); sit(id, r.id, r.slots.findIndex((x) => !x.who), s.id); toast(`${nick(s)} 님이 참여했어요.`); draw(); }
+  else if ('out' in d) { store.set('rooms', leave(rooms(), id, st.me.id)); setTeam(id, { roles: {}, meet: null }); toast('방에서 나왔어요.'); draw(); scrollTop(); }
+  else if ('role1' in d) { st.form.role = d.role1; st.form.want = st.form.want.filter((x) => x !== d.role1); draw(); }
+  else if ('want' in d || 'wd' in d) { const k = 'want' in d ? 'want' : 'days', v = 'want' in d ? d.want : +d.wd, l = st.form[k]; st.form[k] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v]; draw(); }
+  else if ('open' in d) {
+    const f = st.form; store.set('rooms', [...leave(rooms(), id, st.me.id), { id: `my-${st.me.id}-${id}`, act: id, days: [...f.days].sort(), slots: [{ role: f.role, who: st.me.id }, ...f.want.map((role) => ({ role, who: null }))] }]);
+    st.form = null; await joined(id); toast('방을 열었어요.'); if (st.moved) history.back(); else go('team-' + encodeURIComponent(id));
+  }
+  else if ('role' in d) { e.preventDefault(); const ids = ['all', st.me.id, ...mates(id).map((s) => s.id)], cur = TEAM.owners(planOf(id), ids.slice(1), teamOf(id).roles)[d.role]; setTeam(id, { roles: { ...teamOf(id).roles, [d.role]: ids[(ids.indexOf(cur) + 1) % ids.length] } }); draw(); }
+  else if ('coach' in d) coachDo(d.coach, id);
+  else if ('clock' in d) { st.fail = null; store.set('clock-' + st.me.id, d.clock ? { id, date: d.clock } : null); if (!d.clock) { // 기준일로 돌아가면 고른 날짜로 처음 짠 계획을 다시 보여준다
+      const l = store.get(againKey(id))?.when && picksOf(id); store.set(againKey(id), null);
+      if (l) makePick(id, l, TODAY, true);
+    } draw(); }
+  else if ('days' in d) { st.sel = null; st.from = id; go('days-' + encodeURIComponent(id)); }
+  else if ('pick' in d) { const x = st.sel.set; if (x.has(d.pick)) x.delete(d.pick); else x.add(d.pick); draw().then(() => $(`[data-pick="${d.pick}"]`)?.focus({ preventScroll: true })); }
+  else if ('week' in d) {
+    const now = clock(id), l = COACH.free(now, COACH.limit(rec(id).activity, st.plans[id], now)).filter((x) => day(x).getDay() === +d.week), x = st.sel.set, all = l.every((y) => x.has(y));
+    l.forEach((y) => (all ? x.delete(y) : x.add(y))); draw().then(() => $(`[data-week="${d.week}"]`)?.focus({ preventScroll: true }));
+  }
+  else if ('clearpick' in d) { st.sel.set.clear(); draw(); }
+  else if ('make' in d) {
+    const r = makePick(id, [...st.sel.set].sort(), clock(id), d.make === 'force'); if (!r?.ok) return;
+    const back = st.from === id && st.moved; st.day = st.fail = st.sel = st.from = null; st.jump = true; toast('고른 날짜로 계획을 짰어요.');
+    if (back) history.back(); else go('plan-' + encodeURIComponent(id));
+  }
+  else if ('day' in d) { st.day = d.day; draw(); }
+  else if ('meet' in d) { setTeam(id, { meet: d.meet === '' ? null : +d.meet }); draw(); }
+  else if ('start' in d) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); toast('비스킷 탭 맨 위에 담았어요.'); st.sel = null; st.from = id; go('days-' + encodeURIComponent(id)); }
+  else if ('reset' in d) { st.students.forEach((s) => { store.set('plan-' + s.id, null); store.set('clock-' + s.id, null); DATA.activities.forEach((a) => { store.set(`done-${s.id}-${a.id}`, []); store.set(`again-${s.id}-${a.id}`, null); store.set(`team-${s.id}-${a.id}`, null); store.set(`days-${s.id}-${a.id}`, null); }); }); store.set('rooms', null); st.fail = null; const r = await API.reset(); st.mine = st.extra = null; st.chat = []; st.talk = []; toast(!API.isLive() || r ? '시연 기록을 지웠습니다.' : '체크 표시를 지웠습니다. 고른 활동은 서버를 켠 컴퓨터에서 지울 수 있습니다.'); }
   else if ('ics' in d) {
     try {
-      await saveFile('nudge-plan.ics', await API.ics(st.me, rec(id).activity));
+      const one = rec(id).activity, own = mates(id).length && TEAM.owners(planOf(id), [st.me.id, ...mates(id).map((s) => s.id)], teamOf(id).roles), full = { goal: aim(one), ...planOf(id) }, named = own ? { ...full, stages: full.stages.map((g) => ({ ...g, tasks: g.tasks.map((t, i) => `${t} (${ownerName(own[`${g.no}-${i}`])})`) })) } : full, blob = own || store.get(againKey(id)) ? new Blob([MOCK.ics(one, st.me, named)], { type: 'text/calendar;charset=utf-8' }) : await API.ics(st.me, one);
+      await saveFile('nudge-plan.ics', blob);
     } catch { toast('일정 파일을 만들지 못했습니다.'); }
   } else if ('no' in d) toast('시연용 화면이라 이 메뉴는 열리지 않습니다.');
 });
@@ -302,11 +501,16 @@ document.addEventListener('change', (e) => {
   const k = doneKey(route()[1]), v = new Set(store.get(k) || []);
   if (e.target.checked) v.add(t); else v.delete(t);
   store.set(k, [...v]);
+  if (st.mine === route()[1]) draw().then(() => $(`[data-task="${t}"]`)?.focus({ preventScroll: true }));
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#sheet').hidden = true; });
 window.addEventListener('hashchange', () => { st.moved = true; $('#sheet').hidden = true; draw(); });
 
+async function joined(id) { setTeam(id, { roles: {}, meet: null, skip: false }); if (!st.mine) { st.mine = id; store.set(planKey(), id); await API.pick(st.me, rec(id).activity); } }
+const scrollTop = () => { $('#view').scrollTop = 0; window.scrollTo(0, 0); };
+
 (async () => {
+  try { for (const k of Object.keys(localStorage)) if (/^biskit-agree-/.test(k) || (/^biskit-team-/.test(k) && localStorage[k].includes('"asked"'))) localStorage.removeItem(k); } catch { /* 저장이 막힌 브라우저 */ }
   await API.start();
   $('#demo b').textContent = TODAY;
   st.students = await API.students();

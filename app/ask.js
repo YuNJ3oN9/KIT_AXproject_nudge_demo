@@ -89,7 +89,7 @@ const ASK = (() => {
   async function planFor(a) {
     if (closed(a)) return { text: `'${a.title}' 활동은 대학생 대상이고 접수가 입학 전에 끝나서 계획을 만들지 않았어요. 입학한 뒤 다음 공고를 확인해 보세요.`, chips: ['입학 전에 할 수 있는 공모전 있어?'] };
     if (past(a)) return { text: `'${a.title}' 활동은 ${yearOf(a)}년 사례라 아직 계획을 만들 수 없어요. 2027년 공지가 나오면 다시 물어봐 주세요.` };
-    const p = st.plans[a.id] || (st.plans[a.id] = await API.plan(st.me, a));
+    const p = COACH.apply(st.plans[a.id] || (st.plans[a.id] = await API.plan(st.me, a)), store.get(againKey(a.id)));
     if (!p?.stages) return { text: `'${a.title}' 활동은 아직 계획을 만들 수 없어요.` };
     const goal = p.goal || aim(a), ex = p.avoided.filter((c) => c.type === 'exam' && !p.stages.some((g) => g.start >= c.start && g.end <= c.end));
     const est = aim(a).estimated && !goal.label.includes('예상') ? '(예상)' : '';
@@ -170,6 +170,12 @@ const ASK = (() => {
     const learn = /배우|배워|과목|커리큘럼|교육과정|진로|취업|직업(?!심리)|자격증|어떤 ?(전공|과)|어때|무슨 ?(전공|과)/.test(q);
 
     if (/^(안녕|하이|반가|hi|hello)/i.test(q)) return hello();
+    if (/팀원|공개방|방 ?(만들|찾|열)|팀 ?(찾|구|모)|같이 ?(할|나갈|준비할) ?(사람|친구|학생)/.test(q)) {
+      const can = (x) => x && !past(x) && !closed(x) && TEAM.rule(x), one = [a, DATA.activities.find((x) => x.id === st.mine), ...items(), ...(u ? DATA.activities.filter(anyone) : [])].filter(can);
+      if (a && !can(a)) return { text: `'${a.title}' 대회는 팀 참가 조건을 공고에서 아직 확인하지 못해 방을 열 수 없어요.`, cards: [card(a)] };
+      if (!one.length) return { text: '지금은 팀으로 나갈 수 있는지 공고에서 확인된 대회가 추천 목록에 없어요.' };
+      return { text: '팀으로 나갈 수 있는 대회예요. 고르면 열린 방과 나에게 맞는 방을 보여 드려요. 방을 직접 만들 수도 있어요.', cards: (a ? [a] : one.filter((x, i) => one.findIndex((y) => y.id === x.id) === i)).slice(0, 3).map((x) => ({ ...card(x), team: true })) };
+    }
     if (/고마|감사|땡큐/.test(q)) return { text: '도움이 됐다면 다행이에요. 더 궁금한 게 있으면 물어봐 주세요.' };
     if (/(뭘|뭐|무엇|무슨).*(할 수 있|물어|도와)|도움말|사용법|누구(야|세요|니)/.test(q) && !kind) return { text: '학교 자료와 추천 결과에서 찾아 답하는 진로 AI 비서예요. 공모전과 활동 추천, 마감, 학사일정, 전공 정보, 준비 계획을 물어볼 수 있어요.', chips: starters() };
 
